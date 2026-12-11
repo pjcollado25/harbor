@@ -13,4 +13,5 @@ abstract interface class LedgerRepository {
   Future<Result<void>> savePreferences(UserPreferences preferences);
   Future<Result<void>> saveBufferGoal(int? amount);
   Future<Result<void>> clearAll();
+  Future<Result<void>> markOnboardingComplete({required bool isDemoMode});
 }

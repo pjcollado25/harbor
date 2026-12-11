@@ -128,36 +128,75 @@ class FundsSnapshot extends Equatable {
   List<Object?> get props => [amount, asOf];
 }
 
+enum ThemePreference {
+  light,
+  dark,
+  system;
+
+  static ThemePreference fromStorage(Object? value, {Object? legacyDarkMode}) {
+    if (value is String) {
+      return switch (value) {
+        'light' => ThemePreference.light,
+        'system' => ThemePreference.system,
+        _ => ThemePreference.dark,
+      };
+    }
+    if (legacyDarkMode is bool) {
+      return legacyDarkMode ? ThemePreference.dark : ThemePreference.light;
+    }
+    return ThemePreference.dark;
+  }
+
+  String get storageValue => name;
+}
+
 class UserPreferences extends Equatable {
   const UserPreferences({
-    this.darkMode = true,
+    this.themeMode = ThemePreference.dark,
     this.hideReminderDetails = true,
     this.currencyCode = 'PHP',
     this.reminderPromptDismissed = false,
+    this.hasCompletedOnboarding = false,
+    this.isDemoMode = false,
+    this.interactiveTutorialCompleted = false,
   });
-  final bool darkMode;
+  final ThemePreference themeMode;
   final bool hideReminderDetails;
   final String currencyCode;
   final bool reminderPromptDismissed;
+  final bool hasCompletedOnboarding;
+  final bool isDemoMode;
+  final bool interactiveTutorialCompleted;
 
   UserPreferences copyWith({
-    bool? darkMode,
+    ThemePreference? themeMode,
     bool? hideReminderDetails,
     String? currencyCode,
     bool? reminderPromptDismissed,
+    bool? hasCompletedOnboarding,
+    bool? isDemoMode,
+    bool? interactiveTutorialCompleted,
   }) => UserPreferences(
-    darkMode: darkMode ?? this.darkMode,
+    themeMode: themeMode ?? this.themeMode,
     hideReminderDetails: hideReminderDetails ?? this.hideReminderDetails,
     currencyCode: currencyCode ?? this.currencyCode,
     reminderPromptDismissed:
         reminderPromptDismissed ?? this.reminderPromptDismissed,
+    hasCompletedOnboarding:
+        hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+    isDemoMode: isDemoMode ?? this.isDemoMode,
+    interactiveTutorialCompleted:
+        interactiveTutorialCompleted ?? this.interactiveTutorialCompleted,
   );
   @override
   List<Object?> get props => [
-    darkMode,
+    themeMode,
     hideReminderDetails,
     currencyCode,
     reminderPromptDismissed,
+    hasCompletedOnboarding,
+    isDemoMode,
+    interactiveTutorialCompleted,
   ];
 }
 

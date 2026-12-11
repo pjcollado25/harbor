@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -9,9 +8,34 @@ import '../../../../shared/widgets/money_amount_dialog.dart';
 import '../../../ledger/domain/entities/ledger_entities.dart';
 import '../../../ledger/presentation/cubit/ledger_cubit.dart';
 
+/// Shows the bill form as a modal bottom sheet.
+Future<bool?> showBillFormBottomSheet(
+  BuildContext context, {
+  Bill? bill,
+}) {
+  final theme = Theme.of(context);
+  final cubit = context.read<LedgerCubit>();
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    backgroundColor: theme.scaffoldBackgroundColor,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (sheetContext) => BlocProvider<LedgerCubit>.value(
+      value: cubit,
+      child: BillFormPage(bill: bill, isBottomSheet: true),
+    ),
+  );
+}
+
 class BillFormPage extends StatefulWidget {
-  const BillFormPage({super.key, this.bill});
+  const BillFormPage({super.key, this.bill, this.isBottomSheet = false});
   final Bill? bill;
+  final bool isBottomSheet;
+
   @override
   State<BillFormPage> createState() => _BillFormPageState();
 }
@@ -47,20 +71,16 @@ class _BillFormPageState extends State<BillFormPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: IconButton(
-        onPressed: context.pop,
-        icon: const Icon(Icons.arrow_back_rounded),
-        tooltip: 'Back',
-      ),
-      title: Text(widget.bill == null ? 'Add a bill' : 'Edit bill'),
-    ),
-    body: Form(
+  Widget build(BuildContext context) {
+    final titleText = widget.bill == null ? 'Add a bill' : 'Edit bill';
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    final formContent = Form(
       key: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        shrinkWrap: widget.isBottomSheet,
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + bottomInset),
         children: [
           Text(
             'Enter what you know. You can edit it later.',
@@ -129,20 +149,18 @@ class _BillFormPageState extends State<BillFormPage> {
           DropdownButtonFormField<String>(
             initialValue: _category,
             decoration: const InputDecoration(labelText: 'Category'),
-            items:
-                const [
-                      'Home',
-                      'Utilities',
-                      'Transport',
-                      'Health',
-                      'Subscriptions',
-                      'Other',
-                    ]
-                    .map(
-                      (value) =>
-                          DropdownMenuItem(value: value, child: Text(value)),
-                    )
-                    .toList(),
+            items: const [
+              'Home',
+              'Utilities',
+              'Transport',
+              'Health',
+              'Subscriptions',
+              'Other',
+            ]
+                .map(
+                  (value) => DropdownMenuItem(value: value, child: Text(value)),
+                )
+                .toList(),
             onChanged: (value) {
               if (value != null) setState(() => _category = value);
             },
@@ -179,8 +197,68 @@ class _BillFormPageState extends State<BillFormPage> {
           ),
         ],
       ),
-    ),
-  );
+    );
+
+    if (widget.isBottomSheet) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Drag handle
+            Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 8),
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: .2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 12, 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    titleText,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Close',
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Flexible(child: formContent),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Back',
+        ),
+        title: Text(titleText),
+      ),
+      body: formContent,
+    );
+  }
 
   Future<void> _chooseDate() async {
     final now = DateTime.now();
@@ -211,7 +289,7 @@ class _BillFormPageState extends State<BillFormPage> {
     final saved = await context.read<LedgerCubit>().saveBill(bill);
     if (!mounted) return;
     if (saved) {
-      context.pop();
+      Navigator.of(context).pop(true);
     } else {
       final message =
           context.read<LedgerCubit>().state.failure ??

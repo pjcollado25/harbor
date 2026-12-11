@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/glass_panel.dart';
 import '../../../../shared/widgets/harbor_widgets.dart';
+import '../../../../shared/widgets/tutorial_coachmark_bubble.dart';
 import '../../../ledger/domain/entities/ledger_entities.dart';
 import '../../../ledger/presentation/cubit/ledger_cubit.dart';
 import '../../domain/bill_money_status.dart';
@@ -134,12 +135,32 @@ class BillDetailPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            if (remaining > 0)
+            if (remaining > 0) ...[
+              if (!state.snapshot.preferences.interactiveTutorialCompleted)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TutorialCoachmarkBubble(
+                    title: 'Mark as paid',
+                    description:
+                        'Tap "Record payment" to log your payment and update your buffer. This will complete the tutorial!',
+                    stepText: 'TUTORIAL · STEP 3 OF 3',
+                    arrowDirection: ArrowDirection.down,
+                    arrowAlignment: Alignment.bottomCenter,
+                    onDismiss: () => context
+                        .read<LedgerCubit>()
+                        .updatePreferences(
+                          state.snapshot.preferences.copyWith(
+                            interactiveTutorialCompleted: true,
+                          ),
+                        ),
+                  ),
+                ),
               FilledButton.icon(
                 onPressed: () => context.push('/bill/${bill.id}/payment'),
                 icon: const Icon(Icons.check_rounded),
                 label: const Text('Record payment'),
               ),
+            ],
             const SizedBox(height: 18),
             const SectionLabel('Payment history'),
             if (payments.isEmpty)

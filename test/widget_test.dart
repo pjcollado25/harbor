@@ -39,6 +39,11 @@ class _LedgerRepository implements LedgerRepository {
   Future<Result<void>> saveBufferGoal(int? amount) async => const Success(null);
   @override
   Future<Result<void>> clearAll() async => const Success(null);
+  @override
+  Future<Result<void>> markOnboardingComplete({
+    required bool isDemoMode,
+  }) async =>
+      const Success(null);
 }
 
 void main() {

@@ -16,6 +16,8 @@ class HarborGlassChrome extends StatelessWidget {
     this.softFadeExtent = 40,
     this.blurSigma = 36,
     this.frostScale = 1,
+    this.tint,
+    this.borderColor,
   });
 
   final Widget child;
@@ -28,6 +30,10 @@ class HarborGlassChrome extends StatelessWidget {
   final double softFadeExtent;
   final double blurSigma;
   final double frostScale;
+  /// Optional material fill. When null, uses the default frost veil.
+  final Color? tint;
+  /// Optional border color override for [HarborGlassChromeEdge.rounded].
+  final Color? borderColor;
 
   static ImageFilter blurFilter(double sigma) =>
       ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.clamp);
@@ -35,20 +41,27 @@ class HarborGlassChrome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final veil = dark
-        ? Colors.white.withValues(alpha: 0.032 * frostScale)
-        : Colors.white.withValues(alpha: 0.26 * frostScale);
-    final borderColor = dark
-        ? Colors.white.withValues(alpha: .03)
-        : Colors.black.withValues(alpha: .025);
+    final veil =
+        tint ??
+        (dark
+            ? Colors.white.withValues(alpha: 0.032 * frostScale)
+            : Colors.white.withValues(alpha: 0.26 * frostScale));
+    final resolvedBorderColor =
+        borderColor ??
+        (dark
+            ? Colors.white.withValues(alpha: .03)
+            : Colors.black.withValues(alpha: .025));
     final highlight = Colors.white.withValues(alpha: dark ? .08 : .22);
 
     final border = switch (edge) {
       HarborGlassChromeEdge.bar =>
         softBottomFade
             ? null
-            : Border(bottom: BorderSide(color: borderColor, width: .35)),
-      HarborGlassChromeEdge.rounded => null,
+            : Border(bottom: BorderSide(color: resolvedBorderColor, width: .35)),
+      HarborGlassChromeEdge.rounded => Border.all(
+        color: resolvedBorderColor,
+        width: .6,
+      ),
     };
 
     final content = Padding(

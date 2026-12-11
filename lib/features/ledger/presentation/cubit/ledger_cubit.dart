@@ -54,6 +54,8 @@ class LedgerCubit extends Cubit<LedgerState> {
     required CheckReminderPermission checkReminderPermission,
     required OpenReminderSettings openReminderSettings,
     required ClearLocalData clearLocalData,
+    required MarkOnboardingComplete markOnboardingComplete,
+    required ExitDemoMode exitDemoMode,
   }) : _loadLedger = loadLedger,
        _saveBill = saveBill,
        _deleteBill = deleteBill,
@@ -70,6 +72,8 @@ class LedgerCubit extends Cubit<LedgerState> {
        _checkReminderPermission = checkReminderPermission,
        _openReminderSettings = openReminderSettings,
        _clearLocalData = clearLocalData,
+       _markOnboardingComplete = markOnboardingComplete,
+       _exitDemoMode = exitDemoMode,
        super(const LedgerState());
 
   final LoadLedger _loadLedger;
@@ -88,6 +92,8 @@ class LedgerCubit extends Cubit<LedgerState> {
   final CheckReminderPermission _checkReminderPermission;
   final OpenReminderSettings _openReminderSettings;
   final ClearLocalData _clearLocalData;
+  final MarkOnboardingComplete _markOnboardingComplete;
+  final ExitDemoMode _exitDemoMode;
 
   Future<void> load() async {
     emit(state.copyWith(isLoading: true));
@@ -193,6 +199,26 @@ class LedgerCubit extends Cubit<LedgerState> {
       await _clearLocalData(),
       'All local Drop27Payment data was deleted',
     );
+  }
+
+  Future<void> completeOnboarding({required bool isDemoMode}) async {
+    final result = await _markOnboardingComplete(isDemoMode: isDemoMode);
+    if (result case Failed(:final failure)) {
+      emit(state.copyWith(failure: failure.message));
+      return;
+    }
+    await load();
+  }
+
+  Future<void> exitDemoMode() async {
+    emit(state.copyWith(isSaving: true));
+    await _clearLocalData();
+    final result = await _exitDemoMode();
+    if (result case Failed(:final failure)) {
+      emit(state.copyWith(isSaving: false, failure: failure.message));
+      return;
+    }
+    await load();
   }
 
   Future<bool> requestReminderPermission() async {

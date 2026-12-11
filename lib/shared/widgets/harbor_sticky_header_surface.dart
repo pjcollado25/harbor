@@ -8,7 +8,7 @@ class HarborSoftEdgeBlur {
   HarborSoftEdgeBlur._();
 
   static const defaultTopSigma = 68.0;
-  static const defaultBottomSigma = 64.0;
+  static const defaultBottomSigma = 36.0;
 
   static Color _tint(BuildContext context, {required double darkAlpha, required double lightAlpha}) {
     final theme = Theme.of(context);
@@ -49,7 +49,7 @@ class HarborSoftEdgeBlur {
     );
   }
 
-  /// Blurs tab content as it scrolls under the floating nav (feather points upward).
+  /// Softens tab content as it scrolls under the floating nav.
   static EdgeBlur bottomScrollEdge(
     BuildContext context, {
     required double height,
@@ -58,8 +58,9 @@ class HarborSoftEdgeBlur {
     return EdgeBlur(
       type: EdgeType.bottomEdge,
       size: height.clamp(56.0, 140.0),
+      // Soft fade only — avoid a solid “second bar” plate behind the pill.
       sigma: sigma,
-      tintColor: _tint(context, darkAlpha: 0.26, lightAlpha: 0.36),
+      tintColor: _tint(context, darkAlpha: 0.04, lightAlpha: 0.06),
       controlPoints: _featherMask,
     );
   }
@@ -67,9 +68,8 @@ class HarborSoftEdgeBlur {
   /// Nav dock + safe area + scroll feather above the pill.
   static double bottomEdgeHeight(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
-    const navHeight = 56.0;
-    const outerPadding = 10.0;
-    const feather = 28.0;
-    return padding.bottom + outerPadding + navHeight + feather;
+    const navHeight = 49.0;
+    const feather = 40.0;
+    return padding.bottom + navHeight + feather;
   }
 }

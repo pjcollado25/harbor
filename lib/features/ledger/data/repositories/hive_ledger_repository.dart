@@ -32,11 +32,19 @@ class HiveLedgerRepository implements LedgerRepository {
           ? null
           : FundsSnapshot(amount: fundsAmount, asOf: fundsDate),
       preferences: UserPreferences(
-        darkMode: settings['darkMode'] as bool? ?? true,
+        themeMode: ThemePreference.fromStorage(
+          settings['themeMode'],
+          legacyDarkMode: settings['darkMode'],
+        ),
         hideReminderDetails: settings['hideReminderDetails'] as bool? ?? true,
         currencyCode: settings['currencyCode'] as String? ?? 'PHP',
         reminderPromptDismissed:
             settings['reminderPromptDismissed'] as bool? ?? false,
+        hasCompletedOnboarding:
+            settings['hasCompletedOnboarding'] as bool? ?? false,
+        isDemoMode: settings['isDemoMode'] as bool? ?? false,
+        interactiveTutorialCompleted:
+            settings['interactiveTutorialCompleted'] as bool? ?? false,
       ),
       bufferGoal: settings['bufferGoal'] as int?,
     );
@@ -70,14 +78,26 @@ class HiveLedgerRepository implements LedgerRepository {
   @override
   Future<Result<void>> savePreferences(UserPreferences preferences) => _guard(
     () => _source.writeSettings({
-      'darkMode': preferences.darkMode,
+      'themeMode': preferences.themeMode.storageValue,
       'hideReminderDetails': preferences.hideReminderDetails,
       'currencyCode': preferences.currencyCode,
       'reminderPromptDismissed': preferences.reminderPromptDismissed,
+      'hasCompletedOnboarding': preferences.hasCompletedOnboarding,
+      'isDemoMode': preferences.isDemoMode,
+      'interactiveTutorialCompleted': preferences.interactiveTutorialCompleted,
     }),
   );
   @override
   Future<Result<void>> clearAll() => _guard(_source.clearAll);
+
+  @override
+  Future<Result<void>> markOnboardingComplete({required bool isDemoMode}) =>
+      _guard(
+        () => _source.writeSettings({
+          'hasCompletedOnboarding': true,
+          'isDemoMode': isDemoMode,
+        }),
+      );
 
   @override
   Future<Result<void>> saveBufferGoal(int? amount) => _guard(() async {

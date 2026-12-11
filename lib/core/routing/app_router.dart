@@ -10,6 +10,7 @@ import '../../features/bills/presentation/pages/payment_form_page.dart';
 import '../../features/dashboard/presentation/pages/today_page.dart';
 import '../../features/ledger/domain/entities/ledger_entities.dart';
 import '../../features/ledger/presentation/cubit/ledger_cubit.dart';
+import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/plan/presentation/pages/income_form_page.dart';
 import '../../features/plan/presentation/pages/plan_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
@@ -17,6 +18,17 @@ import '../../shared/widgets/harbor_shell.dart';
 
 GoRouter createAppRouter() => GoRouter(
   initialLocation: '/',
+  redirect: (context, state) {
+    final preferences = context.read<LedgerCubit>().state.snapshot.preferences;
+    final onboarding = state.matchedLocation == '/onboarding';
+    if (!preferences.hasCompletedOnboarding && !onboarding) {
+      return '/onboarding';
+    }
+    if (preferences.hasCompletedOnboarding && onboarding) {
+      return '/';
+    }
+    return null;
+  },
   routes: [
     StatefulShellRoute(
       builder: (context, state, shell) => HarborShell(navigationShell: shell),
@@ -100,6 +112,10 @@ GoRouter createAppRouter() => GoRouter(
     GoRoute(
       path: '/income/new',
       builder: (context, state) => const IncomeFormPage(),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingPage(),
     ),
   ],
   errorBuilder: (context, state) =>

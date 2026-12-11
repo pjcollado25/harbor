@@ -157,15 +157,28 @@ class _PaymentFormPageState extends State<PaymentFormPage> {
     final success = await context.read<LedgerCubit>().recordPayment(payment);
     if (!mounted) return;
     if (success) {
+      final prefs = context.read<LedgerCubit>().state.snapshot.preferences;
+      if (!prefs.interactiveTutorialCompleted) {
+        await context.read<LedgerCubit>().updatePreferences(
+              prefs.copyWith(interactiveTutorialCompleted: true),
+              announce: false,
+            );
+        if (!mounted) return;
+        showHarborToast(
+          context,
+          'Tutorial completed! You recorded your first payment 🎉',
+        );
+      } else {
+        showHarborToast(
+          context,
+          'Payment recorded',
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => context.read<LedgerCubit>().undoPayment(payment.id),
+          ),
+        );
+      }
       context.pop();
-      showHarborToast(
-        context,
-        'Payment recorded',
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () => context.read<LedgerCubit>().undoPayment(payment.id),
-        ),
-      );
     } else {
       showHarborToast(
         context,

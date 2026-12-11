@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
+import 'features/ledger/domain/entities/ledger_entities.dart';
 import 'features/ledger/presentation/cubit/ledger_cubit.dart';
 import 'shared/widgets/harbor_splash_screen.dart';
 
@@ -22,9 +23,11 @@ class HarborApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
-        themeMode: state.snapshot.preferences.darkMode
-            ? ThemeMode.dark
-            : ThemeMode.light,
+        themeMode: switch (state.snapshot.preferences.themeMode) {
+          ThemePreference.light => ThemeMode.light,
+          ThemePreference.dark => ThemeMode.dark,
+          ThemePreference.system => ThemeMode.system,
+        },
         routerConfig: router,
         builder: (context, child) => _StartupSplashGate(
           isLoading: state.isLoading,

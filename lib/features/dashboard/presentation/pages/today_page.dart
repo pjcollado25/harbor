@@ -3,10 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/harbor_sticky_scroll.dart';
 import '../../../../shared/widgets/harbor_loader.dart';
 import '../../../../shared/widgets/obligation_row.dart';
+import '../../../../shared/widgets/tutorial_coachmark_bubble.dart';
+import '../../../bills/presentation/pages/bill_form_page.dart';
 import '../../../ledger/domain/entities/ledger_entities.dart';
 import '../../../ledger/presentation/cubit/ledger_cubit.dart';
 import '../../domain/today_plan_builder.dart';
@@ -18,10 +21,11 @@ class TodayPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocBuilder<LedgerCubit, LedgerState>(
     builder: (context, state) {
+      final canvas = Theme.of(context).scaffoldBackgroundColor;
       if (state.isLoading) {
-        return const Scaffold(
-          backgroundColor: _canvas,
-          body: Center(child: HarborLoader(size: 180)),
+        return Scaffold(
+          backgroundColor: canvas,
+          body: const Center(child: HarborLoader(size: 180)),
         );
       }
 
@@ -53,14 +57,21 @@ class TodayPage extends StatelessWidget {
         nearTermAmount: nearTermAmount,
       );
       final rowCount = bills.isEmpty ? 1 : bills.length;
+      final showCreateBillCoachmark =
+          !snapshot.preferences.interactiveTutorialCompleted &&
+          snapshot.bills.isEmpty;
+      final showTapBillCoachmark =
+          !snapshot.preferences.interactiveTutorialCompleted &&
+          snapshot.bills.isNotEmpty &&
+          snapshot.payments.isEmpty;
 
       return Scaffold(
-        backgroundColor: _canvas,
+        backgroundColor: canvas,
         body: HarborStickyScrollView(
           title: 'Today',
           subtitle: DateFormat('EEEE, MMMM d').format(DateTime.now()),
           trailing: IconButton(
-            onPressed: () => context.push('/bills/new'),
+            onPressed: () => showBillFormBottomSheet(context),
             tooltip: 'Add a bill',
             icon: const Icon(Icons.add_rounded),
           ),
@@ -79,19 +90,49 @@ class TodayPage extends StatelessWidget {
                 ),
               ),
             ),
-            const SliverPadding(
-              padding: EdgeInsets.fromLTRB(20, 30, 20, 12),
+            if (showCreateBillCoachmark)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: TutorialCoachmarkBubble(
+                    title: 'Add your first bill',
+                    description:
+                        'Tap "+ Add a bill" below to register a recurring expense or utility due soon.',
+                    stepText: 'TUTORIAL · STEP 1 OF 3',
+                    arrowDirection: ArrowDirection.down,
+                    arrowAlignment: Alignment.bottomLeft,
+                    onDismiss: () => _dismissTutorial(context, snapshot.preferences),
+                  ),
+                ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 30, 20, 12),
               sliver: SliverToBoxAdapter(
                 child: Text(
                   'Upcoming obligations',
                   style: TextStyle(
-                    color: Color(0xFFF2F2F7),
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ),
+            if (showTapBillCoachmark)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                sliver: SliverToBoxAdapter(
+                  child: TutorialCoachmarkBubble(
+                    title: 'Tap on your bill',
+                    description:
+                        'Tap the bill below to see details, edit amount, or mark it as paid.',
+                    stepText: 'TUTORIAL · STEP 2 OF 3',
+                    arrowDirection: ArrowDirection.down,
+                    arrowAlignment: Alignment.bottomCenter,
+                    onDismiss: () => _dismissTutorial(context, snapshot.preferences),
+                  ),
+                ),
+              ),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               sliver: SliverList.builder(
@@ -99,13 +140,13 @@ class TodayPage extends StatelessWidget {
                 itemBuilder: (context, billIndex) {
                   if (billIndex < rowCount) {
                     if (bills.isEmpty) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         child: Text(
                           'No upcoming obligations',
-                          style: TextStyle(
-                            color: Color(0xFF8E8E93),
+                          style: context.harborMutedText(
                             fontSize: 14,
+                            alpha: 0.55,
                           ),
                         ),
                       );
@@ -130,11 +171,11 @@ class TodayPage extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton.icon(
-                        onPressed: () => context.push('/bills/new'),
+                        onPressed: () => showBillFormBottomSheet(context),
                         icon: const Icon(Icons.add_rounded, size: 18),
                         label: const Text('Add a bill'),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFFB0B0B8),
+                          foregroundColor: context.harborOnSurface(0.55),
                         ),
                       ),
                     ),
@@ -147,6 +188,12 @@ class TodayPage extends StatelessWidget {
       );
     },
   );
+}
+
+void _dismissTutorial(BuildContext context, UserPreferences preferences) {
+  context.read<LedgerCubit>().updatePreferences(
+        preferences.copyWith(interactiveTutorialCompleted: true),
+      );
 }
 
 String _dueDescription(DateTime dueDate, DateTime today) {
@@ -186,5 +233,3 @@ String _bufferSubtitle({
   }
   return '$countLabel · ${formatMoney(remaining.abs(), currencyCode)} short for $dueText';
 }
-
-const _canvas = Color(0xFF0A0A0A);

@@ -1,22 +1,45 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:soft_edge_blur/soft_edge_blur.dart';
 
 import '../../features/ledger/presentation/cubit/ledger_cubit.dart';
-import 'glass_chrome.dart';
 import 'harbor_sticky_header_surface.dart';
+import 'native_frost_tab_bar.dart';
 
 class HarborShell extends StatefulWidget {
   const HarborShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
 
-  static const _destinations = <({String label, IconData icon, String path})>[
-    (label: 'Today', icon: Icons.home_outlined, path: '/'),
-    (label: 'Plan', icon: Icons.calendar_month_outlined, path: '/plan'),
-    (label: 'Bills', icon: Icons.receipt_long_outlined, path: '/bills'),
-    (label: 'Activity', icon: Icons.show_chart_rounded, path: '/activity'),
-    (label: 'Settings', icon: Icons.settings_outlined, path: '/settings'),
+  static const destinations = <HarborNavDestination>[
+    HarborNavDestination(
+      label: 'Today',
+      icon: Icons.home_outlined,
+      symbol: 'house',
+    ),
+    HarborNavDestination(
+      label: 'Plan',
+      icon: Icons.calendar_month_outlined,
+      symbol: 'calendar',
+    ),
+    HarborNavDestination(
+      label: 'Bills',
+      icon: Icons.receipt_long_outlined,
+      symbol: 'doc.text',
+    ),
+    HarborNavDestination(
+      label: 'Activity',
+      icon: Icons.show_chart_rounded,
+      symbol: 'chart.line.uptrend.xyaxis',
+    ),
+    HarborNavDestination(
+      label: 'Settings',
+      icon: Icons.settings_outlined,
+      symbol: 'gearshape',
+    ),
   ];
 
   @override
@@ -110,146 +133,95 @@ class _HarborShellState extends State<HarborShell> {
   Widget build(BuildContext context) {
     final navigationShell = widget.navigationShell;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final isDemoMode = context
+        .watch<LedgerCubit>()
+        .state
+        .snapshot
+        .preferences
+        .isDemoMode;
+    // SoftEdgeBlur under a native UITabBar muddies system Liquid Glass.
+    // Keep it for Android Flutter glass only.
+    final useSoftBottomEdge = kIsWeb || !Platform.isIOS;
+    final body = Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(
+          children: [
+            if (isDemoMode) const _DemoModeBanner(),
+            Expanded(child: navigationShell),
+          ],
+        ),
+      ),
+    );
+
     return Stack(
       fit: StackFit.expand,
       children: [
         _AmbientBackdrop(dark: dark),
-        SoftEdgeBlur(
-          edges: [
-            HarborSoftEdgeBlur.bottomScrollEdge(
-              context,
-              height: HarborSoftEdgeBlur.bottomEdgeHeight(context),
-            ),
-          ],
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            extendBody: true,
-            body: SafeArea(top: false, bottom: false, child: navigationShell),
-          ),
-        ),
+        if (useSoftBottomEdge)
+          SoftEdgeBlur(
+            edges: [
+              HarborSoftEdgeBlur.bottomScrollEdge(
+                context,
+                height: HarborSoftEdgeBlur.bottomEdgeHeight(context),
+              ),
+            ],
+            child: body,
+          )
+        else
+          body,
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          child: Material(
-            color: Colors.transparent,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(32),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: dark ? .14 : .045,
-                            ),
-                            blurRadius: 24,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
-                      ),
-                      child: HarborGlassChrome(
-                        edge: HarborGlassChromeEdge.rounded,
-                        borderRadius: BorderRadius.circular(32),
-                        blurSigma: 34,
-                        frostScale: 0.3,
-                        child: SizedBox(
-                          height: 56,
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final tabWidth =
-                                  constraints.maxWidth /
-                                  HarborShell._destinations.length;
-                              return Stack(
-                                children: [
-                                  AnimatedPositioned(
-                                    duration: const Duration(milliseconds: 280),
-                                    curve: Curves.easeInOutCubic,
-                                    top: 6,
-                                    bottom: 6,
-                                    left:
-                                        navigationShell.currentIndex *
-                                            tabWidth +
-                                        6,
-                                    width: tabWidth - 12,
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: dark
-                                            ? Colors.white.withValues(
-                                                alpha: .016,
-                                              )
-                                            : Colors.black.withValues(
-                                                alpha: .012,
-                                              ),
-                                        border: Border.all(
-                                          color: dark
-                                              ? Colors.white.withValues(
-                                                  alpha: .035,
-                                                )
-                                              : Colors.black.withValues(
-                                                  alpha: .025,
-                                                ),
-                                        ),
-                                        borderRadius: BorderRadius.circular(22),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurface
-                                                .withValues(alpha: .03),
-                                            blurRadius: 10,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      for (
-                                        var index = 0;
-                                        index <
-                                            HarborShell._destinations.length;
-                                        index++
-                                      )
-                                        Expanded(
-                                          child: _TabButton(
-                                            destination: HarborShell
-                                                ._destinations[index],
-                                            selected:
-                                                navigationShell.currentIndex ==
-                                                index,
-                                            onTap: () =>
-                                                navigationShell.goBranch(
-                                                  index,
-                                                  initialLocation:
-                                                      index ==
-                                                      navigationShell
-                                                          .currentIndex,
-                                                ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          child: HarborFrostBottomNav(
+            destinations: HarborShell.destinations,
+            currentIndex: navigationShell.currentIndex,
+            onDestinationSelected: (index) => navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _DemoModeBanner extends StatelessWidget {
+  const _DemoModeBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 36,
+      width: double.infinity,
+      color: const Color(0xFF255D96),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: const Text(
+              'Demo Mode — sample data loaded',
+              style: TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white,
+              textStyle: const TextStyle(fontSize: 12),
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: () => context.read<LedgerCubit>().exitDemoMode(),
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -272,48 +244,4 @@ class _AmbientBackdrop extends StatelessWidget {
       ),
     );
   }
-}
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({
-    required this.destination,
-    required this.selected,
-    required this.onTap,
-  });
-  final ({String label, IconData icon, String path}) destination;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: destination.label,
-    excludeFromSemantics: true,
-    child: Semantics(
-      label: destination.label,
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Center(
-            child: AnimatedScale(
-              scale: selected ? 1.08 : 1,
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              child: Icon(
-                destination.icon,
-                size: 24,
-                color: selected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: .66),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }

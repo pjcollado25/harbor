@@ -64,6 +64,8 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton(() => CheckReminderPermission(getIt()));
   getIt.registerLazySingleton(() => OpenReminderSettings(getIt()));
   getIt.registerLazySingleton(() => ClearLocalData(getIt()));
+  getIt.registerLazySingleton(() => MarkOnboardingComplete(getIt()));
+  getIt.registerLazySingleton(() => ExitDemoMode(getIt()));
   getIt.registerFactory(
     () => LedgerCubit(
       loadLedger: getIt(),
@@ -82,6 +84,8 @@ Future<void> configureDependencies() async {
       checkReminderPermission: getIt(),
       openReminderSettings: getIt(),
       clearLocalData: getIt(),
+      markOnboardingComplete: getIt(),
+      exitDemoMode: getIt(),
     ),
   );
   getIt.registerSingleton<GoRouter>(createAppRouter());

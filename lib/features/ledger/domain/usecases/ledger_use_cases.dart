@@ -152,3 +152,17 @@ class ClearLocalData {
   final LedgerRepository _repository;
   Future<Result<void>> call() => _repository.clearAll();
 }
+
+class MarkOnboardingComplete {
+  const MarkOnboardingComplete(this._repository);
+  final LedgerRepository _repository;
+  Future<Result<void>> call({required bool isDemoMode}) =>
+      _repository.markOnboardingComplete(isDemoMode: isDemoMode);
+}
+
+class ExitDemoMode {
+  const ExitDemoMode(this._repository);
+  final LedgerRepository _repository;
+  Future<Result<void>> call() =>
+      _repository.markOnboardingComplete(isDemoMode: false);
+}

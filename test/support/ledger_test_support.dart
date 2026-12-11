@@ -43,6 +43,12 @@ class TestLedgerRepository implements LedgerRepository {
 
   @override
   Future<Result<void>> clearAll() async => const Success(null);
+
+  @override
+  Future<Result<void>> markOnboardingComplete({
+    required bool isDemoMode,
+  }) async =>
+      const Success(null);
 }
 
 class _TestReminderScheduler implements ReminderScheduler {
@@ -86,6 +92,8 @@ LedgerCubit createTestLedgerCubit({LedgerState? initial}) {
     checkReminderPermission: CheckReminderPermission(scheduler),
     openReminderSettings: OpenReminderSettings(scheduler),
     clearLocalData: ClearLocalData(repository),
+    markOnboardingComplete: MarkOnboardingComplete(repository),
+    exitDemoMode: ExitDemoMode(repository),
   );
   if (initial != null) {
     cubit.emit(initial);

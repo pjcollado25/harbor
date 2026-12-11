@@ -44,7 +44,7 @@ void main() {
           initial: LedgerState(
             isLoading: false,
             snapshot: LedgerSnapshot(
-              preferences: UserPreferences(darkMode: mode == Brightness.dark),
+              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
             ),
           ),
         );
@@ -78,7 +78,7 @@ void main() {
                   dueDate: DateTime.now().add(Duration(days: index + 1)),
                 ),
               ),
-              preferences: UserPreferences(darkMode: mode == Brightness.dark),
+              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
             ),
           ),
         );
@@ -103,7 +103,7 @@ void main() {
           initial: LedgerState(
             isLoading: false,
             snapshot: LedgerSnapshot(
-              preferences: UserPreferences(darkMode: mode == Brightness.dark),
+              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
             ),
           ),
         );
@@ -134,7 +134,7 @@ void main() {
           initial: LedgerState(
             isLoading: false,
             snapshot: LedgerSnapshot(
-              preferences: UserPreferences(darkMode: mode == Brightness.dark),
+              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
             ),
           ),
         );

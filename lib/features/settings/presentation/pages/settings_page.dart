@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -92,17 +93,46 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
-                SwitchListTile(
+                ListTile(
                   contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.dark_mode_outlined),
+                  leading: const Icon(Icons.dark_mode_outlined),
                   title: const Text('Dark mode'),
-                  subtitle: const Text(
-                    'Use Drop27Payment with a dark appearance',
+                  subtitle: Text(
+                    prefs.themeMode == ThemePreference.system
+                        ? 'Match your device appearance'
+                        : prefs.themeMode == ThemePreference.dark
+                        ? 'Use Drop27Payment with a dark appearance'
+                        : 'Use Drop27Payment with a light appearance',
                   ),
-                  value: prefs.darkMode,
-                  onChanged: (value) => context
-                      .read<LedgerCubit>()
-                      .updatePreferences(prefs.copyWith(darkMode: value)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SegmentedButton<ThemePreference>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ThemePreference.light,
+                        label: Text('Light'),
+                        icon: Icon(Icons.light_mode_outlined, size: 18),
+                      ),
+                      ButtonSegment(
+                        value: ThemePreference.dark,
+                        label: Text('Dark'),
+                        icon: Icon(Icons.dark_mode_outlined, size: 18),
+                      ),
+                      ButtonSegment(
+                        value: ThemePreference.system,
+                        label: Text('Auto'),
+                        icon: Icon(Icons.brightness_auto_outlined, size: 18),
+                      ),
+                    ],
+                    selected: {prefs.themeMode},
+                    onSelectionChanged: (selected) {
+                      final value = selected.first;
+                      context.read<LedgerCubit>().updatePreferences(
+                        prefs.copyWith(themeMode: value),
+                      );
+                    },
+                  ),
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
@@ -229,6 +259,22 @@ class _SettingsPageState extends State<SettingsPage> {
                   style: TextButton.styleFrom(
                     foregroundColor: Theme.of(context).colorScheme.error,
                   ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SectionLabel('Tutorial & Tour'),
+          GlassPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.school_outlined),
+                  title: const Text('App tutorial'),
+                  subtitle: const Text('Learn how to use Drop27Payment and its benefits'),
+                  onTap: () => context.push('/onboarding'),
                 ),
               ],
             ),

@@ -137,7 +137,7 @@ Future<void> writeGeneratedDemoLedger(
   await source.writeSettings({
     'fundsAmount': demo.funds.amount,
     'fundsDate': demo.funds.asOf,
-    'darkMode': true,
+    'themeMode': 'dark',
     'hideReminderDetails': true,
     'currencyCode': 'PHP',
   });

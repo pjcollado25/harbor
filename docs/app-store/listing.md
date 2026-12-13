@@ -47,25 +47,15 @@ Secondary: Productivity
 
 ## Privacy Policy URL
 
-Canonical, after these files are on `main`:
-
-https://github.com/pjcollado25/harbor/blob/main/docs/app-store/privacy-policy.md
-
-Currently live on `develop`:
-
-https://github.com/pjcollado25/harbor/blob/develop/docs/app-store/privacy-policy.md
+https://github.com/pjcollado25/harbor/blob/production/docs/app-store/privacy-policy.md
 
 ## Support URL
 
-Canonical, after these files are on `main`:
+https://github.com/pjcollado25/harbor/blob/production/docs/app-store/support.md
 
-https://github.com/pjcollado25/harbor/blob/main/docs/app-store/support.md
-
-Currently live contact page:
+That page names the developer and points to GitHub Issues as the contact method:
 
 https://github.com/pjcollado25/harbor/issues
-
-After `support.md` is public, use that page as the Support URL. It names the developer and points to the issues page as the contact method.
 
 ## Marketing URL
 
@@ -113,7 +103,7 @@ Drop27Payment is a local bill planner. It does not create accounts, connect to b
 
 ## Before submit
 
-1. Put `docs/app-store/privacy-policy.md` and `docs/app-store/support.md` on `main` so the canonical URLs load.
+1. Keep `docs/app-store/privacy-policy.md` and `docs/app-store/support.md` on `production` so the listing URLs load.
 2. Paste the listing fields above into App Store Connect.
 3. Upload current iPhone screenshots.
 4. Decide whether v1 stays available on iPad.

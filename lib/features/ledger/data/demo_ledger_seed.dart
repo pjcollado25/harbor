@@ -7,16 +7,15 @@ import 'models/ledger_models.dart';
 /// How many timeline rows to place on the anchor day (bills + income + paid).
 const demoPrimaryDayItemCount = 10;
 
-const _categories = [
-  'Utilities',
-  'Food',
-  'Housing',
-  'Transport',
-  'Subscriptions',
-  'Health',
-  'Insurance',
-  'Debt',
-  'Other',
+const _demoBills = [
+  (name: 'Electric bill', category: 'Utilities'),
+  (name: 'Groceries', category: 'Food'),
+  (name: 'Rent', category: 'Housing'),
+  (name: 'Transit pass', category: 'Transport'),
+  (name: 'Streaming', category: 'Subscriptions'),
+  (name: 'Clinic visit', category: 'Health'),
+  (name: 'Phone insurance', category: 'Insurance'),
+  (name: 'Credit card', category: 'Debt'),
 ];
 
 /// Builds a local ledger anchored to [anchorDay] (usually today).
@@ -26,14 +25,15 @@ GeneratedDemoLedger buildGeneratedDemoLedger({DateTime? anchorDay}) {
 
   final bills = <Bill>[];
   // Eight open bills on the anchor day.
-  for (var index = 0; index < 8; index++) {
+  for (var index = 0; index < _demoBills.length; index++) {
+    final bill = _demoBills[index];
     bills.add(
       Bill(
         id: 'demo-bill-$index',
-        name: _categories[index % _categories.length],
+        name: bill.name,
         amount: 350 + (index + 1) * 137,
         dueDate: today,
-        category: _categories[index % _categories.length],
+        category: bill.category,
         isEstimate: index.isEven,
       ),
     );
@@ -43,7 +43,7 @@ GeneratedDemoLedger buildGeneratedDemoLedger({DateTime? anchorDay}) {
   bills.add(
     Bill(
       id: 'demo-bill-paid',
-      name: 'Paid on time',
+      name: 'Internet',
       amount: 650,
       dueDate: today,
       category: 'Utilities',
@@ -54,7 +54,7 @@ GeneratedDemoLedger buildGeneratedDemoLedger({DateTime? anchorDay}) {
   bills.add(
     Bill(
       id: 'demo-bill-tomorrow',
-      name: 'Next day bill',
+      name: 'Water',
       amount: 1200,
       dueDate: tomorrow,
       category: 'Housing',
@@ -64,7 +64,7 @@ GeneratedDemoLedger buildGeneratedDemoLedger({DateTime? anchorDay}) {
   final incomes = [
     IncomeEvent(
       id: 'demo-income-0',
-      source: 'Expected deposit',
+      source: 'Freelance payment',
       amount: 8500 + today.day * 10,
       expectedDate: today,
     ),

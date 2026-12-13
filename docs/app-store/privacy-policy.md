@@ -4,6 +4,8 @@ Effective 13 December 2026
 
 Drop27Payment is a local bill and income planner. This policy explains what the app stores, what leaves the device, and how you can delete your information.
 
+Developer: Patrick Jones Collado
+
 ## What the app stores
 
 Drop27Payment stores the bills, payments, expected income, starting money, reminders, and settings you enter. That information stays on your device in the app’s local storage.
@@ -30,7 +32,7 @@ Drop27Payment is a general personal planner. It does not create accounts or know
 
 ## Contact
 
-For privacy questions, use the [support page](https://github.com/pjcollado25/harbor/issues).
+For privacy questions, use the [support page](support.md) or open a request at https://github.com/pjcollado25/harbor/issues.
 
 ## Changes
 

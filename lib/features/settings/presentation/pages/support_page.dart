@@ -40,7 +40,7 @@ class SupportPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Use the public support page to ask a question or report a problem. Include the app version from Settings and a short description of what happened.',
+                  'Use the public support page to ask a question or report a problem. Include the app version from Settings and a short description of what happened. That page lists the GitHub issues contact for this app.',
                   style: TextStyle(height: 1.45),
                 ),
                 const SizedBox(height: 16),

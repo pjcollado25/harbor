@@ -38,6 +38,9 @@ The app opens in dark mode with a near-black background, blue accents, and a flo
 - [Architecture and implementation](docs/architecture/implementation-plan.md)
 - [Local data and migrations](docs/architecture/local-data-and-migrations.md)
 - [Verification guide](docs/architecture/verification.md)
+- [Privacy policy](docs/app-store/privacy-policy.md)
+- [Support](docs/app-store/support.md)
+- [App Store listing draft](docs/app-store/listing.md)
 
 ## Verify
 

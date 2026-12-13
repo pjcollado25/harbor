@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/motion/harbor_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/glass_panel.dart';
 import '../../../../shared/widgets/obligation_row.dart';
 import '../../../ledger/domain/entities/ledger_entities.dart';
 import '../../../ledger/presentation/cubit/ledger_cubit.dart';
@@ -43,8 +45,6 @@ class _BillsPageState extends State<BillsPage> {
   @override
   Widget build(BuildContext context) => BlocBuilder<LedgerCubit, LedgerState>(
     builder: (context, state) {
-      final theme = Theme.of(context);
-      final scheme = theme.colorScheme;
       final snapshot = state.snapshot;
       final bills = snapshot.bills.where((bill) {
         final status = _statusFor(snapshot, bill).label;
@@ -55,91 +55,75 @@ class _BillsPageState extends State<BillsPage> {
       final empty = bills.isEmpty;
 
       return Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
+        backgroundColor: Colors.transparent,
         body: SafeArea(
           bottom: false,
-          child: ListView.builder(
+          child: ListView(
             physics: const BouncingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics(),
             ),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 126),
-            itemCount: 3 + (empty ? 1 : bills.length),
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return _BillsHeading(
-                  subtitle: _listSubtitle(bills.length, snapshot.bills.length),
-                  onAddBill: _addBill,
-                );
-              }
-              if (index == 1) {
-                return Padding(
-                  padding: const EdgeInsets.only(top: 22),
-                  child: TextField(
-                    controller: _search,
-                    onChanged: (value) => setState(() => _query = value),
-                    style: TextStyle(color: scheme.onSurface, fontSize: 15),
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: scheme.surface,
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        color: context.harborOnSurface(0.45),
-                      ),
-                      hintText: 'Search bills',
-                      hintStyle: TextStyle(color: context.harborOnSurface(0.45)),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 15),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(17),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(17),
-                        borderSide: theme.brightness == Brightness.light
-                            ? BorderSide(color: scheme.outline)
-                            : BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(17),
-                        borderSide: theme.brightness == Brightness.light
-                            ? BorderSide(color: scheme.outline)
-                            : BorderSide.none,
-                      ),
-                    ),
-                  ),
-                );
-              }
-              if (index == 2) {
-                return Padding(
-                  padding: const EdgeInsets.only(top: 15, bottom: 12),
-                  child: _BillFilters(
-                    filters: _filters,
-                    selected: _filter,
-                    onSelected: (filter) => setState(() => _filter = filter),
-                  ),
-                );
-              }
-              if (empty) {
-                return _EmptyBills(
-                  noBills: snapshot.bills.isEmpty,
-                  onAddBill: _addBill,
-                );
-              }
-
-              final bill = bills[index - 3];
-              final status = _statusFor(snapshot, bill);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ObligationRow(
-                  key: ValueKey(bill.id),
-                  name: bill.name,
-                  detail: _billDetail(bill, status),
-                  amount: status.displayAmount,
-                  currencyCode: snapshot.preferences.currencyCode,
-                  category: bill.category,
-                  onTap: () => context.push('/bill/${bill.id}'),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 180),
+            children: [
+              _BillsHeading(
+                subtitle: _listSubtitle(bills.length, snapshot.bills.length),
+                onAddBill: _addBill,
+              ),
+              const SizedBox(height: 18),
+              TextField(
+                controller: _search,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search_rounded),
+                  hintText: 'Search bills',
                 ),
-              );
-            },
+              ),
+              const SizedBox(height: 14),
+              _BillFilters(
+                filters: _filters,
+                selected: _filter,
+                onSelected: (filter) => setState(() => _filter = filter),
+              ),
+              const SizedBox(height: 16),
+              AnimatedSwitcher(
+                duration: HarborMotion.of(context, HarborMotion.content),
+                switchInCurve: HarborMotion.curve,
+                switchOutCurve: HarborMotion.reverseCurve,
+                child: empty
+                    ? _EmptyBills(
+                        key: ValueKey('bills-empty-$_filter-$_query'),
+                        noBills: snapshot.bills.isEmpty,
+                        onAddBill: _addBill,
+                      )
+                    : GlassPanel(
+                        key: ValueKey(
+                          '$_filter|$_query|${bills.map((bill) => bill.id).join(',')}',
+                        ),
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < bills.length; i++)
+                              ObligationRow(
+                                key: ValueKey(bills[i].id),
+                                name: bills[i].name,
+                                detail: _billDetail(
+                                  bills[i],
+                                  _statusFor(snapshot, bills[i]),
+                                ),
+                                amount: _statusFor(
+                                  snapshot,
+                                  bills[i],
+                                ).displayAmount,
+                                currencyCode: snapshot.preferences.currencyCode,
+                                category: bills[i].category,
+                                showDivider: i != bills.length - 1,
+                                onTap: () =>
+                                    context.push('/bill/${bills[i].id}'),
+                              ),
+                          ],
+                        ),
+                      ),
+              ),
+            ],
           ),
         ),
       );
@@ -218,55 +202,57 @@ class _BillFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final filter in filters)
-            Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: InkWell(
-                onTap: () => onSelected(filter),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    filter,
-                    style: TextStyle(
-                      color: selected == filter
-                          ? scheme.onSurface
-                          : context.harborOnSurface(0.45),
-                      fontSize: 14,
-                      fontWeight: selected == filter
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                    ),
+    return Row(
+      children: [
+        for (final filter in filters)
+          Padding(
+            padding: const EdgeInsets.only(right: 18),
+            child: InkWell(
+              onTap: () => onSelected(filter),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: AnimatedDefaultTextStyle(
+                  duration: HarborMotion.of(context, HarborMotion.save),
+                  curve: HarborMotion.curve,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: selected == filter
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: selected == filter
+                        ? scheme.primary
+                        : context.harborOnSurface(0.55),
                   ),
+                  child: Text(filter),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
 
 class _EmptyBills extends StatelessWidget {
-  const _EmptyBills({required this.noBills, required this.onAddBill});
+  const _EmptyBills({
+    super.key,
+    required this.noBills,
+    required this.onAddBill,
+  });
   final bool noBills;
   final VoidCallback onAddBill;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             noBills ? 'No bills yet' : 'No matching bills',
             style: TextStyle(
-              color: scheme.onSurface,
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -276,10 +262,16 @@ class _EmptyBills extends StatelessWidget {
             noBills
                 ? 'Add the bills you want to keep track of.'
                 : 'Try a different search or filter.',
-            style: context.harborMutedText(fontSize: 13, alpha: 0.55),
+            style: context.harborMutedText(fontSize: 13, alpha: 0.62),
           ),
-          if (noBills)
-            TextButton(onPressed: onAddBill, child: const Text('Add a bill')),
+          if (noBills) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onAddBill,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add a bill'),
+            ),
+          ],
         ],
       ),
     );

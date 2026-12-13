@@ -14,6 +14,8 @@ import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/plan/presentation/pages/income_form_page.dart';
 import '../../features/plan/presentation/pages/plan_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../core/motion/harbor_motion.dart';
+import '../../shared/widgets/harbor_branch_container.dart';
 import '../../shared/widgets/harbor_shell.dart';
 
 GoRouter createAppRouter() => GoRouter(
@@ -24,16 +26,13 @@ GoRouter createAppRouter() => GoRouter(
     if (!preferences.hasCompletedOnboarding && !onboarding) {
       return '/onboarding';
     }
-    if (preferences.hasCompletedOnboarding && onboarding) {
-      return '/';
-    }
     return null;
   },
   routes: [
     StatefulShellRoute(
       builder: (context, state, shell) => HarborShell(navigationShell: shell),
       navigatorContainerBuilder: (context, shell, children) =>
-          _FadingBranchContainer(
+          HarborBranchContainer(
             currentIndex: shell.currentIndex,
             children: children,
           ),
@@ -79,16 +78,23 @@ GoRouter createAppRouter() => GoRouter(
     ),
     GoRoute(
       path: '/bills/new',
-      builder: (context, state) => const BillFormPage(),
+      pageBuilder: (context, state) => harborPage(
+        context: context,
+        key: state.pageKey,
+        child: const BillFormPage(),
+      ),
     ),
     GoRoute(
       path: '/bill/:id',
-      builder: (context, state) =>
-          BillDetailPage(billId: state.pathParameters['id']!),
+      pageBuilder: (context, state) => harborPage(
+        context: context,
+        key: state.pageKey,
+        child: BillDetailPage(billId: state.pathParameters['id']!),
+      ),
     ),
     GoRoute(
       path: '/bill/:id/edit',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final id = state.pathParameters['id']!;
         final extra = state.extra;
         final bills = context.read<LedgerCubit>().state.snapshot.bills.where(
@@ -99,58 +105,43 @@ GoRouter createAppRouter() => GoRouter(
             : bills.isEmpty
             ? null
             : bills.first;
-        return bill == null
-            ? const _MissingRoute(title: 'Bill not found')
-            : BillFormPage(bill: bill);
+        return harborPage(
+          context: context,
+          key: state.pageKey,
+          child: bill == null
+              ? const _MissingRoute(title: 'Bill not found')
+              : BillFormPage(bill: bill),
+        );
       },
     ),
     GoRoute(
       path: '/bill/:id/payment',
-      builder: (context, state) =>
-          PaymentFormPage(billId: state.pathParameters['id']!),
+      pageBuilder: (context, state) => harborPage(
+        context: context,
+        key: state.pageKey,
+        child: PaymentFormPage(billId: state.pathParameters['id']!),
+      ),
     ),
     GoRoute(
       path: '/income/new',
-      builder: (context, state) => const IncomeFormPage(),
+      pageBuilder: (context, state) => harborPage(
+        context: context,
+        key: state.pageKey,
+        child: const IncomeFormPage(),
+      ),
     ),
     GoRoute(
       path: '/onboarding',
-      builder: (context, state) => const OnboardingPage(),
+      pageBuilder: (context, state) => harborPage(
+        context: context,
+        key: state.pageKey,
+        child: const OnboardingPage(),
+      ),
     ),
   ],
   errorBuilder: (context, state) =>
       _MissingRoute(title: 'Page not found', message: state.error?.toString()),
 );
-
-class _FadingBranchContainer extends StatefulWidget {
-  const _FadingBranchContainer({
-    required this.currentIndex,
-    required this.children,
-  });
-
-  final int currentIndex;
-  final List<Widget> children;
-
-  @override
-  State<_FadingBranchContainer> createState() => _FadingBranchContainerState();
-}
-
-class _FadingBranchContainerState extends State<_FadingBranchContainer> {
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      for (var index = 0; index < widget.children.length; index++)
-        Offstage(
-          offstage: index != widget.currentIndex,
-          child: TickerMode(
-            enabled: index == widget.currentIndex,
-            child: widget.children[index],
-          ),
-        ),
-    ],
-  );
-}
 
 class _MissingRoute extends StatelessWidget {
   const _MissingRoute({required this.title, this.message});
@@ -158,6 +149,7 @@ class _MissingRoute extends StatelessWidget {
   final String? message;
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
     appBar: AppBar(),
     body: Center(
       child: Padding(

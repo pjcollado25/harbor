@@ -15,6 +15,7 @@ class HarborNavDestination {
 
   final String label;
   final IconData icon;
+
   /// SF Symbol name used by the native iOS tab bar.
   final String symbol;
 }
@@ -179,11 +180,11 @@ class _FlutterFrostTabBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(32),
           blurSigma: 48,
           tint: dark
-              ? const Color(0xFF1C1C1E).withValues(alpha: 0.55)
-              : Colors.white.withValues(alpha: 0.62),
+              ? const Color(0xFF102433).withValues(alpha: 0.72)
+              : Colors.white.withValues(alpha: 0.72),
           borderColor: dark
-              ? Colors.white.withValues(alpha: 0.16)
-              : Colors.white.withValues(alpha: 0.55),
+              ? Colors.white.withValues(alpha: 0.12)
+              : const Color(0xFFD5DEE6),
           child: SizedBox(
             height: 56,
             child: LayoutBuilder(
@@ -200,16 +201,19 @@ class _FlutterFrostTabBar extends StatelessWidget {
                       width: tabWidth - 8,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: dark
-                              ? Colors.white.withValues(alpha: .16)
-                              : Colors.black.withValues(alpha: .08),
+                          color: Theme.of(context).colorScheme.primary
+                              .withValues(alpha: dark ? .28 : .16),
                           borderRadius: BorderRadius.circular(22),
                         ),
                       ),
                     ),
                     Row(
                       children: [
-                        for (var index = 0; index < destinations.length; index++)
+                        for (
+                          var index = 0;
+                          index < destinations.length;
+                          index++
+                        )
                           Expanded(
                             child: Tooltip(
                               message: destinations[index].label,

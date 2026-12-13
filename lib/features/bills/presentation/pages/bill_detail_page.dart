@@ -20,6 +20,7 @@ class BillDetailPage extends StatelessWidget {
       final matches = state.snapshot.bills.where((bill) => bill.id == billId);
       if (matches.isEmpty)
         return Scaffold(
+          backgroundColor: Colors.transparent,
           appBar: AppBar(),
           body: const Center(child: Text('This bill is no longer available.')),
         );
@@ -36,6 +37,7 @@ class BillDetailPage extends StatelessWidget {
       final money = billMoneyStatus(bill, paid, DateTime.now());
       final remaining = money.remaining;
       return Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           leading: IconButton(
             onPressed: context.pop,
@@ -62,9 +64,30 @@ class BillDetailPage extends StatelessWidget {
           children: [
             ScreenHeading(title: bill.name, subtitle: bill.category),
             GlassPanel(
+              frosted: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    formatMoney(
+                      money.displayAmount,
+                      state.snapshot.preferences.currencyCode,
+                    ),
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${bill.isEstimate ? 'Estimated' : 'Fixed'} amount · ${bill.frequency.label}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: .6),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     'Next due',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -73,31 +96,11 @@ class BillDetailPage extends StatelessWidget {
                       ).colorScheme.onSurface.withValues(alpha: .6),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    formatDate(bill.dueDate, year: true),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    formatMoney(
-                      money.displayAmount,
-                      state.snapshot.preferences.currencyCode,
-                    ),
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
                   const SizedBox(height: 4),
                   Text(
-                    '${bill.isEstimate ? 'Estimated' : 'Fixed'} amount · ${bill.frequency.name}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: .6),
+                    formatDate(bill.dueDate, year: true),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (paid > 0 && remaining > 0) ...[
@@ -140,15 +143,14 @@ class BillDetailPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: TutorialCoachmarkBubble(
-                    title: 'Mark as paid',
+                    title: 'Record a payment',
                     description:
-                        'Tap "Record payment" to log your payment and update your buffer. This will complete the tutorial!',
+                        'Tap Record payment to log what you paid. This finishes the tutorial.',
                     stepText: 'TUTORIAL · STEP 3 OF 3',
                     arrowDirection: ArrowDirection.down,
                     arrowAlignment: Alignment.bottomCenter,
-                    onDismiss: () => context
-                        .read<LedgerCubit>()
-                        .updatePreferences(
+                    onDismiss: () =>
+                        context.read<LedgerCubit>().updatePreferences(
                           state.snapshot.preferences.copyWith(
                             interactiveTutorialCompleted: true,
                           ),
@@ -164,46 +166,57 @@ class BillDetailPage extends StatelessWidget {
             const SizedBox(height: 18),
             const SectionLabel('Payment history'),
             if (payments.isEmpty)
-              GlassPanel(
-                child: Text(
-                  'No payments recorded yet.',
-                  style: TextStyle(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: .65),
-                  ),
+              Text(
+                'No payments recorded yet.',
+                style: TextStyle(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: .65),
                 ),
               )
             else
-              ...payments.map(
-                (payment) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: GlassPanel(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 13,
-                    ),
-                    radius: 18,
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_outline_rounded,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(formatDate(payment.date, year: true)),
-                        ),
-                        Text(
-                          formatMoney(
-                            payment.amount,
-                            state.snapshot.preferences.currencyCode,
+              GlassPanel(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < payments.length; i++)
+                      Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    formatDate(payments[i].date, year: true),
+                                  ),
+                                ),
+                                Text(
+                                  formatMoney(
+                                    payments[i].amount,
+                                    state.snapshot.preferences.currencyCode,
+                                  ),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                  ),
+                          if (i != payments.length - 1)
+                            const Divider(height: 1, indent: 42),
+                        ],
+                      ),
+                  ],
                 ),
               ),
             const SizedBox(height: 10),

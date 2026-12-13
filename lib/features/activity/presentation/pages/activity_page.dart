@@ -92,7 +92,7 @@ class ActivityPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Known monthly bills',
+                        'Monthly bills',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 7),
@@ -127,142 +127,61 @@ class ActivityPage extends StatelessWidget {
               body: 'When you record a bill payment, it will appear here.',
             )
           else
-            ...payments.take(12).map((payment) {
-              final bills = snapshot.bills.where(
-                (bill) => bill.id == payment.billId,
-              );
-              final name = bills.isEmpty ? 'Bill' : bills.first.name;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: GlassPanel(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 13,
-                  ),
-                  radius: 18,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.check_circle_outline_rounded,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: 19,
+            GlassPanel(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < payments.take(12).length; i++)
+                    _ActivityRow(
+                      icon: Icons.check_rounded,
+                      title: () {
+                        final bills = snapshot.bills.where(
+                          (bill) => bill.id == payments[i].billId,
+                        );
+                        return bills.isEmpty ? 'Bill' : bills.first.name;
+                      }(),
+                      subtitle:
+                          '${formatDate(payments[i].date, year: true)} · recorded by you',
+                      amount: formatMoney(
+                        payments[i].amount,
+                        snapshot.preferences.currencyCode,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              '${formatDate(payment.date, year: true)} · recorded by you',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: .6),
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Flexible(
-                        flex: 2,
-                        child: Text(
-                          formatMoney(
-                            payment.amount,
-                            snapshot.preferences.currencyCode,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
+                      showDivider: i != payments.take(12).length - 1,
+                    ),
+                ],
+              ),
+            ),
           if (received.isNotEmpty) ...[
             const SizedBox(height: 18),
             SectionLabel('Income marked received'),
-            ...received.map(
-              (income) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: GlassPanel(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 13,
-                  ),
-                  radius: 18,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.south_west_rounded,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: 19,
+            GlassPanel(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < received.length; i++)
+                    _ActivityRow(
+                      icon: Icons.south_west_rounded,
+                      title: received[i].source,
+                      subtitle:
+                          'Marked received by you · ${formatDate(received[i].receivedDate ?? received[i].expectedDate)}',
+                      amount: formatMoney(
+                        received[i].amount,
+                        snapshot.preferences.currencyCode,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              income.source,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Marked received by you · ${formatDate(income.receivedDate ?? income.expectedDate)}',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: .6),
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Flexible(
-                        flex: 2,
-                        child: Text(
-                          formatMoney(
-                            income.amount,
-                            snapshot.preferences.currencyCode,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                      showDivider: i != received.length - 1,
+                    ),
+                ],
               ),
             ),
           ],
           const SizedBox(height: 20),
-          SectionLabel('Your plan, your pace'),
+          SectionLabel('Optional goal'),
           GlassPanel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Optional buffer goal',
+                  'Optional money goal',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -270,7 +189,7 @@ class ActivityPage extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   snapshot.bufferGoal == null
-                      ? 'Set a personal amount if it helps. No streaks or penalties.'
+                      ? 'Set a personal amount if it helps. There are no streaks.'
                       : 'Your entered goal is ${formatMoney(snapshot.bufferGoal!, snapshot.preferences.currencyCode)}.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(
@@ -307,11 +226,84 @@ class ActivityPage extends StatelessWidget {
   Future<void> _editGoal(BuildContext context, int? current) async {
     final amount = await showMoneyAmountDialog(
       context,
-      title: 'Optional buffer goal',
+      title: 'Optional money goal',
       initialAmount: current?.toString() ?? '',
+      currencyCode: context
+          .read<LedgerCubit>()
+          .state
+          .snapshot
+          .preferences
+          .currencyCode,
     );
     if (amount != null && context.mounted) {
       await context.read<LedgerCubit>().saveBufferGoal(amount);
     }
+  }
+}
+
+class _ActivityRow extends StatelessWidget {
+  const _ActivityRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.amount,
+    this.showDivider = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String amount;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                color: Theme.of(context).colorScheme.primary,
+                size: 18,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: context.harborMutedText(fontSize: 12, alpha: .58),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                amount,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (showDivider)
+          Divider(height: 1, indent: 44, color: Theme.of(context).dividerColor),
+      ],
+    );
   }
 }

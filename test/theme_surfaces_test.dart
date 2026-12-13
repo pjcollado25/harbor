@@ -44,7 +44,11 @@ void main() {
           initial: LedgerState(
             isLoading: false,
             snapshot: LedgerSnapshot(
-              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
+              preferences: UserPreferences(
+                themeMode: mode == Brightness.dark
+                    ? ThemePreference.dark
+                    : ThemePreference.light,
+              ),
             ),
           ),
         );
@@ -57,9 +61,11 @@ void main() {
         await tester.pump();
 
         expect(find.text('Today'), findsOneWidget);
-        expect(find.text('Available Buffer'), findsOneWidget);
-        expect(find.text('Upcoming obligations'), findsOneWidget);
-        expect(find.text('No upcoming obligations'), findsOneWidget);
+        expect(find.text('Money you entered'), findsOneWidget);
+        expect(find.text('Enter starting money'), findsOneWidget);
+        expect(find.text('Next 7 days'), findsOneWidget);
+        expect(find.text('Upcoming bills'), findsOneWidget);
+        expect(find.text('No upcoming bills'), findsOneWidget);
       });
 
       testWidgets('Today keeps its header pinned while obligations scroll', (
@@ -78,7 +84,11 @@ void main() {
                   dueDate: DateTime.now().add(Duration(days: index + 1)),
                 ),
               ),
-              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
+              preferences: UserPreferences(
+                themeMode: mode == Brightness.dark
+                    ? ThemePreference.dark
+                    : ThemePreference.light,
+              ),
             ),
           ),
         );
@@ -89,11 +99,18 @@ void main() {
           _themedShell(theme: theme, cubit: cubit, child: const TodayPage()),
         );
         await tester.pump();
-        await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+        await tester.drag(
+          find.byType(CustomScrollView),
+          const Offset(0, -1800),
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('Today'), findsOneWidget);
-        expect(find.text('Bill 0'), findsNothing);
+        final headerBottom = tester.getRect(find.text('Today').first).bottom;
+        for (final element in find.text('Bill 0').evaluate()) {
+          final box = element.renderObject! as RenderBox;
+          expect(box.localToGlobal(Offset.zero).dy, lessThan(headerBottom));
+        }
       });
 
       testWidgets('SettingsPage footer is readable in $label mode', (
@@ -103,7 +120,11 @@ void main() {
           initial: LedgerState(
             isLoading: false,
             snapshot: LedgerSnapshot(
-              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
+              preferences: UserPreferences(
+                themeMode: mode == Brightness.dark
+                    ? ThemePreference.dark
+                    : ThemePreference.light,
+              ),
             ),
           ),
         );
@@ -134,7 +155,11 @@ void main() {
           initial: LedgerState(
             isLoading: false,
             snapshot: LedgerSnapshot(
-              preferences: UserPreferences(themeMode: mode == Brightness.dark ? ThemePreference.dark : ThemePreference.light),
+              preferences: UserPreferences(
+                themeMode: mode == Brightness.dark
+                    ? ThemePreference.dark
+                    : ThemePreference.light,
+              ),
             ),
           ),
         );
@@ -145,12 +170,13 @@ void main() {
           _themedShell(theme: theme, cubit: cubit, child: const PlanPage()),
         );
         await tester.pump();
-        await tester.scrollUntilVisible(find.text('PLAN ASSUMPTIONS'), 200);
+        await tester.scrollUntilVisible(find.text('YOUR ENTRIES'), 200);
         await tester.pump();
 
         expect(find.text('Plan'), findsOneWidget);
         expect(find.text('Your plan is clear'), findsOneWidget);
-        expect(find.text('PLAN ASSUMPTIONS'), findsOneWidget);
+        expect(find.text('Add expected income'), findsOneWidget);
+        expect(find.text('YOUR ENTRIES'), findsOneWidget);
       });
 
       testWidgets(
@@ -211,12 +237,12 @@ void main() {
     }
   });
 
-  test('dark theme uses the matte neutral palette', () {
+  test('dark theme uses the night-harbor water palette', () {
     final theme = AppTheme.dark();
 
-    expect(theme.scaffoldBackgroundColor, const Color(0xFF0A0A0A));
-    expect(theme.colorScheme.surface, const Color(0xFF121214));
-    expect(theme.colorScheme.onSurface, const Color(0xFFF2F2F7));
-    expect(theme.colorScheme.primary, const Color(0xFFB8B8BD));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFF07131C));
+    expect(theme.colorScheme.surface, const Color(0xFF101C27));
+    expect(theme.colorScheme.onSurface, const Color(0xFFE7EEF4));
+    expect(theme.colorScheme.primary, const Color(0xFF4C9FE0));
   });
 }

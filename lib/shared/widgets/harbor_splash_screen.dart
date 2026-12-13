@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/motion/harbor_motion.dart';
 import 'harbor_loader.dart';
 
 class HarborSplashScreen extends StatefulWidget {
@@ -14,12 +15,24 @@ class _HarborSplashScreenState extends State<HarborSplashScreen>
   late final AnimationController _breathing = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
-  )..repeat(reverse: true);
+  );
 
   late final Animation<double> _scale = Tween<double>(
     begin: .96,
     end: 1.04,
   ).animate(CurvedAnimation(parent: _breathing, curve: Curves.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (HarborMotion.reduce(context)) {
+      _breathing
+        ..stop()
+        ..value = 1;
+    } else if (!_breathing.isAnimating) {
+      _breathing.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -32,7 +45,7 @@ class _HarborSplashScreenState extends State<HarborSplashScreen>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: Semantics(
         label: 'Loading Drop27Payment',
         child: SizedBox.expand(
@@ -57,10 +70,15 @@ class _HarborSplashScreenState extends State<HarborSplashScreen>
                       ),
                     ],
                   ),
-                  child: Icon(
-                    Icons.water_drop_rounded,
-                    size: 44,
-                    color: colors.primary,
+                  alignment: Alignment.center,
+                  child: Text(
+                    '27',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.8,
+                      color: colors.primary,
+                    ),
                   ),
                 ),
               ),

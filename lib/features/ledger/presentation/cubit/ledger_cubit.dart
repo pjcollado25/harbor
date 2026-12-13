@@ -161,7 +161,7 @@ class LedgerCubit extends Cubit<LedgerState> {
 
   Future<bool> saveFunds(FundsSnapshot snapshot) async {
     emit(state.copyWith(isSaving: true));
-    return _finish(await _saveFunds(snapshot), 'Starting funds updated');
+    return _finish(await _saveFunds(snapshot), 'Starting money updated');
   }
 
   Future<bool> updatePreferences(

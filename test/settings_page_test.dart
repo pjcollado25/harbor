@@ -17,9 +17,7 @@ Widget _buildSettingsApp({
     theme: AppTheme.light(),
     home: BlocProvider<LedgerCubit>.value(
       value: cubit,
-      child: Scaffold(
-        body: SettingsPage(packageInfoFuture: packageInfoFuture),
-      ),
+      child: Scaffold(body: SettingsPage(packageInfoFuture: packageInfoFuture)),
     ),
   );
 }
@@ -185,5 +183,29 @@ void main() {
       );
       expect(find.text('Version 0.0.1 (Build 2)'), findsNothing);
     });
+  });
+
+  testWidgets('appearance copy matches the selected light theme', (
+    tester,
+  ) async {
+    final cubit = createTestLedgerCubit(
+      initial: const LedgerState(
+        isLoading: false,
+        snapshot: LedgerSnapshot(
+          preferences: UserPreferences(themeMode: ThemePreference.light),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(_buildSettingsApp(cubit: cubit));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Light'), findsWidgets);
+    expect(find.text('Dark mode'), findsNothing);
+    expect(
+      find.text('Use Drop27Payment with a light appearance'),
+      findsNothing,
+    );
   });
 }

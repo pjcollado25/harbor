@@ -12,8 +12,9 @@ import 'support/ledger_test_support.dart';
 
 void main() {
   group('Interactive Tutorial Coachmark Bubbles', () {
-    testWidgets('Step 1: shows add bill coachmark when bills are empty',
-        (tester) async {
+    testWidgets('Step 1: shows add bill coachmark when bills are empty', (
+      tester,
+    ) async {
       final cubit = createTestLedgerCubit(
         initial: const LedgerState(
           isLoading: false,
@@ -40,51 +41,56 @@ void main() {
       expect(find.text('TUTORIAL · STEP 1 OF 3'), findsOneWidget);
     });
 
-    testWidgets('Step 2: shows tap bill coachmark when bill exists but unpaid',
-        (tester) async {
-      final cubit = createTestLedgerCubit(
-        initial: LedgerState(
-          isLoading: false,
-          snapshot: LedgerSnapshot(
-            preferences:
-                const UserPreferences(interactiveTutorialCompleted: false),
-            bills: [
-              Bill(
-                id: 'b1',
-                name: 'Electricity',
-                amount: 1500,
-                dueDate: DateTime.now().add(const Duration(days: 3)),
+    testWidgets(
+      'Step 2: shows tap bill coachmark when bill exists but unpaid',
+      (tester) async {
+        final cubit = createTestLedgerCubit(
+          initial: LedgerState(
+            isLoading: false,
+            snapshot: LedgerSnapshot(
+              preferences: const UserPreferences(
+                interactiveTutorialCompleted: false,
               ),
-            ],
-            payments: const [],
+              bills: [
+                Bill(
+                  id: 'b1',
+                  name: 'Electricity',
+                  amount: 1500,
+                  dueDate: DateTime.now().add(const Duration(days: 3)),
+                ),
+              ],
+              payments: const [],
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark(),
-          home: BlocProvider<LedgerCubit>.value(
-            value: cubit,
-            child: const TodayPage(),
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark(),
+            home: BlocProvider<LedgerCubit>.value(
+              value: cubit,
+              child: const TodayPage(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(TutorialCoachmarkBubble), findsOneWidget);
-      expect(find.text('Tap on your bill'), findsOneWidget);
-      expect(find.text('TUTORIAL · STEP 2 OF 3'), findsOneWidget);
-    });
+        expect(find.byType(TutorialCoachmarkBubble), findsOneWidget);
+        expect(find.text('Open your bill'), findsOneWidget);
+        expect(find.text('TUTORIAL · STEP 2 OF 3'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Step 3: shows mark as paid coachmark on BillDetailPage',
-        (tester) async {
+    testWidgets('Step 3: shows record payment coachmark on BillDetailPage', (
+      tester,
+    ) async {
       final cubit = createTestLedgerCubit(
         initial: LedgerState(
           isLoading: false,
           snapshot: LedgerSnapshot(
-            preferences:
-                const UserPreferences(interactiveTutorialCompleted: false),
+            preferences: const UserPreferences(
+              interactiveTutorialCompleted: false,
+            ),
             bills: [
               Bill(
                 id: 'b1',
@@ -109,7 +115,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TutorialCoachmarkBubble), findsOneWidget);
-      expect(find.text('Mark as paid'), findsOneWidget);
+      expect(find.text('Record a payment'), findsOneWidget);
       expect(find.text('TUTORIAL · STEP 3 OF 3'), findsOneWidget);
     });
   });

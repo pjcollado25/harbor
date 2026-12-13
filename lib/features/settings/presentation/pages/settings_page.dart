@@ -46,8 +46,8 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
-    _packageInfoFuture =
-        (widget.packageInfoFuture ?? _loadPackageInfo()).catchError((_) {
+    _packageInfoFuture = (widget.packageInfoFuture ?? _loadPackageInfo())
+        .catchError((_) {
           return PackageInfo(
             appName: 'Drop27Payment',
             packageName: 'com.harbor.app',
@@ -96,13 +96,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.dark_mode_outlined),
-                  title: const Text('Dark mode'),
+                  title: const Text('Appearance'),
                   subtitle: Text(
                     prefs.themeMode == ThemePreference.system
-                        ? 'Match your device appearance'
+                        ? 'Matches your device'
                         : prefs.themeMode == ThemePreference.dark
-                        ? 'Use Drop27Payment with a dark appearance'
-                        : 'Use Drop27Payment with a light appearance',
+                        ? 'Dark'
+                        : 'Light',
                   ),
                 ),
                 Padding(
@@ -190,10 +190,10 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Starting amount'),
+                  title: const Text('Starting money'),
                   subtitle: Text(
                     state.snapshot.funds == null
-                        ? 'No starting amount entered'
+                        ? 'No starting money entered'
                         : '${formatMoney(state.snapshot.funds!.amount, prefs.currencyCode)} · ${formatDate(state.snapshot.funds!.asOf, year: true)}',
                   ),
                   trailing: const Icon(Icons.edit_outlined),
@@ -273,7 +273,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.school_outlined),
                   title: const Text('App tutorial'),
-                  subtitle: const Text('Learn how to use Drop27Payment and its benefits'),
+                  subtitle: const Text(
+                    'See how to enter money, add bills, and add income',
+                  ),
                   onTap: () => context.push('/onboarding'),
                 ),
               ],
@@ -324,8 +326,14 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _editFunds(BuildContext context, FundsSnapshot? current) async {
     final amount = await showMoneyAmountDialog(
       context,
-      title: 'Starting amount',
+      title: 'Starting money',
       initialAmount: current?.amount.toString() ?? '',
+      currencyCode: context
+          .read<LedgerCubit>()
+          .state
+          .snapshot
+          .preferences
+          .currencyCode,
     );
     if (amount != null && context.mounted) {
       await context.read<LedgerCubit>().saveFunds(

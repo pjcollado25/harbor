@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
 import 'glass_panel.dart';
 
 class ScreenHeading extends StatelessWidget {
@@ -100,14 +99,6 @@ class HarborEmptyState extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.waves_rounded,
-          color: Theme.of(context).brightness == Brightness.dark
-              ? Theme.of(context).colorScheme.onSurface.withValues(alpha: .72)
-              : AppTheme.blue,
-          size: 25,
-        ),
-        const SizedBox(height: 14),
         Text(
           title,
           style: Theme.of(
@@ -138,39 +129,29 @@ class StatusTag extends StatelessWidget {
   final IconData icon;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final foreground = dark
-        ? Theme.of(context).colorScheme.onSurface.withValues(alpha: .7)
-        : AppTheme.blue;
-    final content = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: 14,
-          color: dark ? foreground.withValues(alpha: .92) : foreground,
-        ),
-        const SizedBox(width: 5),
-        Text(
-          label,
-          style: TextStyle(
-            color: foreground,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-    if (dark) return content;
-
+    final primary = Theme.of(context).colorScheme.primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.blue.withValues(alpha: .12),
+        color: primary.withValues(alpha: .14),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: AppTheme.blue.withValues(alpha: .18)),
+        border: Border.all(color: primary.withValues(alpha: .22)),
       ),
-      child: content,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: primary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: primary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

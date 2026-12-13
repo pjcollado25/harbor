@@ -132,7 +132,6 @@ class _HarborShellState extends State<HarborShell> {
   @override
   Widget build(BuildContext context) {
     final navigationShell = widget.navigationShell;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final isDemoMode = context
         .watch<LedgerCubit>()
         .state
@@ -160,7 +159,6 @@ class _HarborShellState extends State<HarborShell> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _AmbientBackdrop(dark: dark),
         if (useSoftBottomEdge)
           SoftEdgeBlur(
             edges: [
@@ -199,7 +197,7 @@ class _DemoModeBanner extends StatelessWidget {
     return Container(
       height: 36,
       width: double.infinity,
-      color: const Color(0xFF255D96),
+      color: Theme.of(context).colorScheme.primary,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
@@ -221,26 +219,6 @@ class _DemoModeBanner extends StatelessWidget {
             child: const Text('Exit'),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _AmbientBackdrop extends StatelessWidget {
-  const _AmbientBackdrop({required this.dark});
-  final bool dark;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: dark
-              ? const [Color(0xFF0A0A0A), Color(0xFF0A0A0A)]
-              : const [Color(0xFFF8FAFC), Color(0xFFEEF2F6)],
-        ),
       ),
     );
   }

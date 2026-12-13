@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/motion/harbor_motion.dart';
 import 'core/theme/app_theme.dart';
 import 'features/ledger/domain/entities/ledger_entities.dart';
 import 'features/ledger/presentation/cubit/ledger_cubit.dart';
+import 'shared/widgets/harbor_ambient_backdrop.dart';
 import 'shared/widgets/harbor_splash_screen.dart';
 
 class HarborApp extends StatelessWidget {
@@ -23,16 +25,34 @@ class HarborApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
+        themeAnimationDuration:
+            WidgetsBinding
+                .instance
+                .platformDispatcher
+                .accessibilityFeatures
+                .disableAnimations
+            ? Duration.zero
+            : HarborMotion.tab,
+        themeAnimationCurve: HarborMotion.curve,
         themeMode: switch (state.snapshot.preferences.themeMode) {
           ThemePreference.light => ThemeMode.light,
           ThemePreference.dark => ThemeMode.dark,
           ThemePreference.system => ThemeMode.system,
         },
         routerConfig: router,
-        builder: (context, child) => _StartupSplashGate(
-          isLoading: state.isLoading,
-          child: child ?? const SizedBox.shrink(),
-        ),
+        builder: (context, child) {
+          final dark = Theme.of(context).brightness == Brightness.dark;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              HarborAmbientBackdrop(dark: dark),
+              _StartupSplashGate(
+                isLoading: state.isLoading,
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ],
+          );
+        },
       ),
     ),
   );
@@ -71,9 +91,9 @@ class _StartupSplashGateState extends State<_StartupSplashGate> {
   Widget build(BuildContext context) {
     final showSplash = widget.isLoading || !_minimumDurationElapsed;
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 260),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
+      duration: HarborMotion.of(context, const Duration(milliseconds: 280)),
+      switchInCurve: HarborMotion.curve,
+      switchOutCurve: HarborMotion.reverseCurve,
       transitionBuilder: (child, animation) =>
           FadeTransition(opacity: animation, child: child),
       child: showSplash

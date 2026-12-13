@@ -46,10 +46,10 @@ void main() {
       expect(find.text('Bill or payee name'), findsOneWidget);
 
       // Scroll within ListView
-      await tester.scrollUntilVisible(
+      await tester.dragUntilVisible(
         find.text('Save bill'),
-        200,
-        scrollable: find.byType(Scrollable).first,
+        find.byType(SingleChildScrollView),
+        const Offset(0, -180),
       );
       expect(find.text('Save bill'), findsOneWidget);
 
@@ -91,19 +91,19 @@ void main() {
       await tester.pumpAndSettle();
 
       // Scroll to Save bill button and tap it
-      await tester.scrollUntilVisible(
+      await tester.dragUntilVisible(
         find.text('Save bill'),
-        200,
-        scrollable: find.byType(Scrollable).first,
+        find.byType(SingleChildScrollView),
+        const Offset(0, -180),
       );
       await tester.tap(find.text('Save bill'));
       await tester.pumpAndSettle();
 
       // Scroll up to check validation error on bill name field
-      await tester.scrollUntilVisible(
+      await tester.dragUntilVisible(
         find.text('Enter a bill name.'),
-        -200,
-        scrollable: find.byType(Scrollable).first,
+        find.byType(SingleChildScrollView),
+        const Offset(0, 180),
       );
       expect(find.text('Enter a bill name.'), findsOneWidget);
       expect(find.byType(BottomSheet), findsOneWidget);

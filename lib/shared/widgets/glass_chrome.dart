@@ -30,8 +30,10 @@ class HarborGlassChrome extends StatelessWidget {
   final double softFadeExtent;
   final double blurSigma;
   final double frostScale;
+
   /// Optional material fill. When null, uses the default frost veil.
   final Color? tint;
+
   /// Optional border color override for [HarborGlassChromeEdge.rounded].
   final Color? borderColor;
 
@@ -44,20 +46,22 @@ class HarborGlassChrome extends StatelessWidget {
     final veil =
         tint ??
         (dark
-            ? Colors.white.withValues(alpha: 0.032 * frostScale)
-            : Colors.white.withValues(alpha: 0.26 * frostScale));
+            ? const Color(0xFF102433).withValues(alpha: 0.52 * frostScale)
+            : Colors.white.withValues(alpha: 0.55 * frostScale));
     final resolvedBorderColor =
         borderColor ??
         (dark
-            ? Colors.white.withValues(alpha: .03)
-            : Colors.black.withValues(alpha: .025));
-    final highlight = Colors.white.withValues(alpha: dark ? .08 : .22);
+            ? Colors.white.withValues(alpha: .10)
+            : const Color(0xFFD5DEE6).withValues(alpha: .85));
+    final highlight = Colors.white.withValues(alpha: dark ? .10 : .42);
 
     final border = switch (edge) {
       HarborGlassChromeEdge.bar =>
         softBottomFade
             ? null
-            : Border(bottom: BorderSide(color: resolvedBorderColor, width: .35)),
+            : Border(
+                bottom: BorderSide(color: resolvedBorderColor, width: .35),
+              ),
       HarborGlassChromeEdge.rounded => Border.all(
         color: resolvedBorderColor,
         width: .6,

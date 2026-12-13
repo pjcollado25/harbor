@@ -5,7 +5,7 @@ import '../../../../../core/theme/app_theme.dart';
 /// A single onboarding benefit slide.
 ///
 /// Renders a full-screen centered layout with a large icon, bold headline,
-/// and muted body copy, matching the Harbor matte-dark design language.
+/// and muted body copy, matching the Harbor liquid-water design language.
 class OnboardingSlide extends StatelessWidget {
   const OnboardingSlide({
     super.key,
@@ -39,9 +39,7 @@ class OnboardingSlide extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.primary.withValues(alpha: .15),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: colors.primary.withValues(alpha: .3),
-                ),
+                border: Border.all(color: colors.primary.withValues(alpha: .3)),
               ),
               child: Text(
                 badge!,
@@ -58,18 +56,15 @@ class OnboardingSlide extends StatelessWidget {
 
           // Icon badge
           Container(
-            width: 80,
-            height: 80,
+            width: 56,
+            height: 56,
             decoration: BoxDecoration(
               color: colors.primary.withValues(alpha: .10),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: colors.onSurface.withValues(alpha: .15),
-              ),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, size: 38, color: colors.primary),
+            child: Icon(icon, size: 26, color: colors.primary),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
           // Headline
           Text(
@@ -88,15 +83,10 @@ class OnboardingSlide extends StatelessWidget {
           Text(
             body,
             textAlign: TextAlign.center,
-            style: context.harborMutedText(fontSize: 14).copyWith(
-              height: 1.45,
-            ),
+            style: context.harborMutedText(fontSize: 14).copyWith(height: 1.45),
           ),
 
-          if (preview != null) ...[
-            const SizedBox(height: 24),
-            preview!,
-          ],
+          if (preview != null) ...[const SizedBox(height: 24), preview!],
         ],
       ),
     );

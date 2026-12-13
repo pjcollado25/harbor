@@ -2,6 +2,17 @@ import 'package:equatable/equatable.dart';
 
 enum BillFrequency { once, weekly, biweekly, monthly, quarterly, yearly }
 
+extension BillFrequencyLabel on BillFrequency {
+  String get label => switch (this) {
+    BillFrequency.once => 'Once',
+    BillFrequency.weekly => 'Weekly',
+    BillFrequency.biweekly => 'Every two weeks',
+    BillFrequency.monthly => 'Monthly',
+    BillFrequency.quarterly => 'Quarterly',
+    BillFrequency.yearly => 'Yearly',
+  };
+}
+
 enum IncomeStatus { expected, clientSent, received }
 
 class Bill extends Equatable {

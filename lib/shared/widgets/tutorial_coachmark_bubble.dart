@@ -24,22 +24,20 @@ class TutorialCoachmarkBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final primary = theme.colorScheme.primary;
+    const bubble = Color(0xFF102433);
 
     final bubbleBody = Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFF38BDF8).withValues(alpha: 0.5),
-          width: 1.5,
-        ),
+        color: bubble,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -52,16 +50,16 @@ class TutorialCoachmarkBubble extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF38BDF8).withValues(alpha: 0.2),
+                  color: primary.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   stepText,
-                  style: const TextStyle(
-                    color: Color(0xFF38BDF8),
+                  style: TextStyle(
+                    color: primary,
                     fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
                   ),
                 ),
               ),
@@ -109,8 +107,8 @@ class TutorialCoachmarkBubble extends StatelessWidget {
         child: CustomPaint(
           size: const Size(16, 8),
           painter: _ArrowPainter(
-            color: isDark ? const Color(0xFF1E293B) : const Color(0xFF0F172A),
-            strokeColor: const Color(0xFF38BDF8).withValues(alpha: 0.5),
+            color: bubble,
+            strokeColor: Colors.white.withValues(alpha: 0.08),
             pointingUp: arrowDirection == ArrowDirection.up,
           ),
         ),

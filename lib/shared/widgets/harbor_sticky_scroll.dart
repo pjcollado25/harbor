@@ -17,7 +17,7 @@ class HarborStickyScrollView extends StatefulWidget {
     this.leading,
     this.trailing,
     this.horizontalPadding = 20,
-    this.bottomPadding = 120,
+    this.bottomPadding = 220,
     this.keepSubtitleWhenCollapsed = false,
     this.titleFontWeight = FontWeight.w700,
     this.expandedTitleSize = 21,
@@ -83,7 +83,7 @@ class _HarborStickyScrollViewState extends State<HarborStickyScrollView> {
         : minHeader;
     final bottomPadding = math.max(
       widget.bottomPadding,
-      MediaQuery.paddingOf(context).bottom + 10 + 56 + 36,
+      MediaQuery.paddingOf(context).bottom + 10 + 56 + 64,
     );
     final scrollView = CustomScrollView(
       slivers: [

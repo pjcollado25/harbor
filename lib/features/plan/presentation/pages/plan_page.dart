@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/motion/harbor_motion.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/glass_panel.dart';
 import '../../../../shared/widgets/harbor_sticky_scroll.dart';
@@ -101,8 +102,14 @@ class _PlanPageState extends State<PlanPage> {
                 ),
               ],
               selected: {_monthView},
-              onSelectionChanged: (value) =>
-                  setState(() => _monthView = value.first),
+              onSelectionChanged: (value) => setState(() {
+                _monthView = value.first;
+                if (_monthView) {
+                  final today = dateOnly(DateTime.now());
+                  _month = DateTime(today.year, today.month);
+                  _selectedDay = today;
+                }
+              }),
             ),
           ),
           const SizedBox(height: 16),
@@ -111,59 +118,78 @@ class _PlanPageState extends State<PlanPage> {
             const SizedBox(height: 12),
             SectionLabel(formatDate(_selectedDay, year: true)),
             if (selectedEvents.isEmpty)
-              GlassPanel(
-                child: Text(
-                  'No listed events on this date.',
-                  style: TextStyle(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: .6),
-                  ),
+              Text(
+                'Nothing due on this date.',
+                style: TextStyle(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: .6),
                 ),
               )
             else
-              ...selectedEvents.map(
-                (event) => _EventTile(
-                  event: event,
-                  currency: snapshot.preferences.currencyCode,
-                  showDate: false,
+              GlassPanel(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < selectedEvents.length; i++)
+                      _EventTile(
+                        event: selectedEvents[i],
+                        currency: snapshot.preferences.currencyCode,
+                        showDate: false,
+                        showDivider: i != selectedEvents.length - 1,
+                      ),
+                  ],
                 ),
               ),
           ] else if (events.isEmpty)
-            const HarborEmptyState(
+            HarborEmptyState(
               title: 'Your plan is clear',
               body:
-                  'Add a bill or expected payment to see your dates together.',
+                  'Add a bill from Bills, or add expected income to see dates together.',
               actionLabel: 'Add expected income',
+              onAction: () => context.push('/income/new'),
             )
           else ...[
-            SectionLabel('Upcoming events'),
-            ...events
-                .where(
-                  (event) => !event.date.isBefore(dateOnly(DateTime.now())),
-                )
-                .take(12)
-                .map(
-                  (event) => _EventTile(
-                    event: event,
-                    currency: snapshot.preferences.currencyCode,
+            ...() {
+              final upcoming = events
+                  .where(
+                    (event) => !event.date.isBefore(dateOnly(DateTime.now())),
+                  )
+                  .take(12)
+                  .toList();
+              if (upcoming.isEmpty) return <Widget>[];
+              return [
+                const SectionLabel('Upcoming events'),
+                GlassPanel(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < upcoming.length; i++)
+                        _EventTile(
+                          event: upcoming[i],
+                          currency: snapshot.preferences.currencyCode,
+                          showDivider: i != upcoming.length - 1,
+                        ),
+                    ],
                   ),
                 ),
+              ];
+            }(),
           ],
           const SizedBox(height: 20),
-          SectionLabel('Plan assumptions'),
+          SectionLabel('Your entries'),
           GlassPanel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Starting funds',
+                  'Starting money',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   snapshot.funds == null
-                      ? 'No starting funds snapshot entered.'
+                      ? 'No starting money entered.'
                       : '${formatMoney(snapshot.funds!.amount, snapshot.preferences.currencyCode)} entered by you · ${formatDate(snapshot.funds!.asOf, year: true)}',
                   style: TextStyle(
                     color: Theme.of(
@@ -173,7 +199,7 @@ class _PlanPageState extends State<PlanPage> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Expected income is not counted as available funds. This view uses only your entries and is not a bank balance or prediction.',
+                  'Expected income is not counted as money you have. This view uses only your entries. It is not a bank balance.',
                   style: TextStyle(fontSize: 12, height: 1.4),
                 ),
               ],
@@ -197,7 +223,7 @@ class _PlanPageState extends State<PlanPage> {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    'Compare the known obligations if this expected payment moves five days later.',
+                    'See which bills are still due if this expected payment arrives five days later.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(
                         context,
@@ -271,7 +297,7 @@ class _PlanPageState extends State<PlanPage> {
               IconButton(
                 onPressed: () => setState(() {
                   _month = DateTime(_month.year, _month.month - 1);
-                  _selectedDay = _month;
+                  _selectedDay = _dayForMonth(_month);
                 }),
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
@@ -286,7 +312,7 @@ class _PlanPageState extends State<PlanPage> {
               IconButton(
                 onPressed: () => setState(() {
                   _month = DateTime(_month.year, _month.month + 1);
-                  _selectedDay = _month;
+                  _selectedDay = _dayForMonth(_month);
                 }),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
@@ -335,7 +361,7 @@ class _PlanPageState extends State<PlanPage> {
                   day.day == _selectedDay.day;
               return InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(() => _selectedDay = day),
+                onTap: () => setState(() => _selectedDay = dateOnly(day)),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -398,6 +424,7 @@ class _PlanPageState extends State<PlanPage> {
   ) async {
     final action = await showModalBottomSheet<String>(
       context: context,
+      sheetAnimationStyle: HarborMotion.sheetStyle(context),
       builder: (context) => SafeArea(
         child: Wrap(
           children: [
@@ -457,8 +484,8 @@ class _PlanPageState extends State<PlanPage> {
       date: bill.dueDate,
       title: bill.name,
       subtitle: money.isPaid
-          ? 'Paid · ${bill.frequency.name}'
-          : '${bill.isEstimate ? 'Estimate' : 'Bill'} · ${bill.frequency.name}',
+          ? 'Paid · ${bill.frequency.label}'
+          : '${bill.isEstimate ? 'Estimate' : 'Bill'} · ${bill.frequency.label}',
       amount: money.displayAmount,
       isIncome: false,
       onTap: onTap,
@@ -470,6 +497,14 @@ class _PlanPageState extends State<PlanPage> {
       return income.expectedDate.add(const Duration(days: 5));
     }
     return income.expectedDate;
+  }
+
+  DateTime _dayForMonth(DateTime month) {
+    final today = dateOnly(DateTime.now());
+    if (month.year == today.year && month.month == today.month) {
+      return today;
+    }
+    return month;
   }
 
   static String _incomeStatus(IncomeStatus value) => switch (value) {
@@ -501,82 +536,92 @@ class _EventTile extends StatelessWidget {
     required this.event,
     required this.currency,
     this.showDate = true,
+    this.showDivider = false,
   });
   final _PlanEvent event;
   final String currency;
   final bool showDate;
+  final bool showDivider;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Semantics(
-      button: true,
-      label:
-          '${event.title}. ${showDate ? '${formatDate(event.date)}. ' : ''}${event.subtitle}. ${formatMoney(event.amount, currency)}',
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: event.onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: GlassPanel(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          radius: 18,
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: .13),
-                  borderRadius: BorderRadius.circular(14),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label:
+        '${event.title}. ${showDate ? '${formatDate(event.date)}. ' : ''}${event.subtitle}. ${formatMoney(event.amount, currency)}',
+    excludeSemantics: true,
+    child: Column(
+      children: [
+        InkWell(
+          onTap: event.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: .12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    event.isIncome
+                        ? Icons.south_west_rounded
+                        : Icons.north_east_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 18,
+                  ),
                 ),
-                child: Icon(
-                  event.isIncome
-                      ? Icons.south_west_rounded
-                      : Icons.north_east_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event.title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      showDate
-                          ? '${formatDate(event.date)} · ${event.subtitle}'
-                          : event.subtitle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: .6),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        event.title,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                      const SizedBox(height: 3),
+                      Text(
+                        showDate
+                            ? '${formatDate(event.date)} · ${event.subtitle}'
+                            : event.subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: .58),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  flex: 2,
+                  child: Text(
+                    formatMoney(event.amount, currency),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              Flexible(
-                flex: 2,
-                child: Text(
-                  formatMoney(event.amount, currency),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+        if (showDivider)
+          Divider(height: 1, indent: 62, color: Theme.of(context).dividerColor),
+      ],
     ),
   );
 }

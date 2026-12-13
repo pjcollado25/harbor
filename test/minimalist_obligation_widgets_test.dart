@@ -14,16 +14,19 @@ void main() {
             amount: 13200,
             currencyCode: 'PHP',
             subtitle:
-                '8 bills remaining · Entered funds cover bills through Friday',
+                '8 bills remaining · The money you entered covers bills through Friday',
           ),
         ),
       ),
     );
 
-    expect(find.text('Available Buffer'), findsOneWidget);
+    expect(find.text('Money you entered'), findsOneWidget);
+    expect(find.text('Upcoming bills covered'), findsOneWidget);
     expect(find.text('₱13,200'), findsOneWidget);
     expect(
-      find.text('8 bills remaining · Entered funds cover bills through Friday'),
+      find.text(
+        '8 bills remaining · The money you entered covers bills through Friday',
+      ),
       findsOneWidget,
     );
   });

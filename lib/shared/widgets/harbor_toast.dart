@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/motion/harbor_motion.dart';
+
 /// Shows Harbor feedback in a taller floating bubble below the status bar.
 void showHarborToast(
   BuildContext context,
@@ -18,6 +20,7 @@ void showHarborToast(
   entry = OverlayEntry(
     builder: (context) {
       final media = MediaQuery.of(context);
+      final reduce = HarborMotion.reduce(context);
       return Positioned(
         top: media.padding.top + 12,
         left: 20,
@@ -27,9 +30,9 @@ void showHarborToast(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              tween: Tween(begin: reduce ? 1 : 0, end: 1),
+              duration: HarborMotion.of(context, HarborMotion.content),
+              curve: HarborMotion.curve,
               builder: (context, value, child) => Opacity(
                 opacity: value,
                 child: Transform.translate(

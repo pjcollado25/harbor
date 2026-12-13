@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/motion/harbor_motion.dart';
+import '../../../../shared/widgets/glass_panel.dart';
 import '../../../../shared/widgets/harbor_loader.dart';
 import '../../../ledger/presentation/cubit/ledger_cubit.dart';
 import '../widgets/onboarding_slide.dart';
@@ -19,49 +21,44 @@ class _OnboardingPageState extends State<OnboardingPage> {
   bool _isFinishing = false;
 
   static const _slides = [
-    // ── Slide 1: Core Benefit (Buffer) ──────────────────────
     (
-      badge: 'BENEFIT',
+      badge: 'START',
       icon: Icons.account_balance_wallet_outlined,
-      headline: 'Know Your True Buffer',
+      headline: 'See what is still due',
       body:
-          "Stop guessing what's safe to spend. Drop27Payment subtracts all your upcoming bills from your funds so you always know your real margin.",
+          'Enter the money you have and the bills you need to pay. Drop27Payment shows what is still due from your own entries.',
       previewType: _PreviewType.buffer,
     ),
-    // ── Slide 2: Core Benefit (Privacy) ─────────────────────
     (
-      badge: 'PRIVACY',
+      badge: 'PRIVATE',
       icon: Icons.lock_outline_rounded,
-      headline: '100% Private & Offline',
+      headline: 'Stays on this phone',
       body:
-          'Your financial data never leaves this phone. No bank logins, no accounts, and no servers. Purely on-device.',
+          'Your bills, payments, and income stay on this device. There is no bank login and no account.',
       previewType: _PreviewType.privacy,
     ),
-    // ── Step 1 Tutorial: Add Starting Funds ──────────────────
     (
-      badge: 'STEP 1 · TUTORIAL',
+      badge: 'STEP 1',
       icon: Icons.savings_outlined,
-      headline: 'Set Your Starting Balance',
+      headline: 'Enter starting money',
       body:
-          'Start by entering your current available money. This forms the foundation of your plan and safe spending calculation.',
+          'Start with the money you have now. You can change this later on Today or in Settings.',
       previewType: _PreviewType.startingFunds,
     ),
-    // ── Step 2 Tutorial: Track Upcoming Bills ────────────────
     (
-      badge: 'STEP 2 · TUTORIAL',
+      badge: 'STEP 2',
       icon: Icons.receipt_long_outlined,
-      headline: 'Add Your Recurring Bills',
+      headline: 'Add your bills',
       body:
-          'List rent, utilities, subscriptions, or credit cards with their due dates. Drop27Payment organizes them in a clear timeline.',
+          'Add rent, utilities, or subscriptions with the due date. They appear on Today so you can see what is next.',
       previewType: _PreviewType.bills,
     ),
-    // ── Step 3 Tutorial: Plan Against Income ─────────────────
     (
-      badge: 'STEP 3 · TUTORIAL',
+      badge: 'STEP 3',
       icon: Icons.payments_outlined,
-      headline: 'Map Paydays & Stay Ahead',
+      headline: 'Add expected income',
       body:
-          'Add your expected paydays. Drop27Payment aligns bills with your income drops so you never fall short before payday.',
+          'Add money you expect to receive. Expected income stays separate until you mark it received.',
       previewType: _PreviewType.income,
     ),
   ];
@@ -74,9 +71,27 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   void _nextPage() {
     _pageController.nextPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
+      duration: HarborMotion.of(context, const Duration(milliseconds: 320)),
+      curve: HarborMotion.curve,
     );
+  }
+
+  Future<void> _leave(BuildContext context) async {
+    final replay = context
+        .read<LedgerCubit>()
+        .state
+        .snapshot
+        .preferences
+        .hasCompletedOnboarding;
+    if (replay) {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/settings');
+      }
+      return;
+    }
+    await _finish(context);
   }
 
   Future<void> _finish(BuildContext context) async {
@@ -93,13 +108,18 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLastSlide = _currentPage == _slides.length - 1;
+    final replay = context
+        .watch<LedgerCubit>()
+        .state
+        .snapshot
+        .preferences
+        .hasCompletedOnboarding;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar with Skip button
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
@@ -113,7 +133,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       color: theme.colorScheme.onSurface.withValues(alpha: .5),
                     ),
                   ),
-                  if (!isLastSlide)
+                  if (replay)
+                    TextButton(
+                      onPressed: () => _leave(context),
+                      child: const Text('Close'),
+                    )
+                  else if (!isLastSlide)
                     TextButton(
                       onPressed: () => _finish(context),
                       child: const Text('Skip'),
@@ -123,8 +148,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 ],
               ),
             ),
-
-            // ── PageView ──────────────────────────────────────────
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -144,8 +167,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 },
               ),
             ),
-
-            // ── Dot indicators ────────────────────────────────────
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 20),
               child: Row(
@@ -153,14 +174,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 children: List.generate(_slides.length, (index) {
                   final isActive = index == _currentPage;
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeInOut,
+                    duration: HarborMotion.of(context, HarborMotion.content),
+                    curve: HarborMotion.curve,
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     width: isActive ? 22 : 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(
-                        alpha: isActive ? 1.0 : 0.25,
+                      color: theme.colorScheme.primary.withValues(
+                        alpha: isActive ? 1.0 : 0.28,
                       ),
                       borderRadius: BorderRadius.circular(3),
                     ),
@@ -168,27 +189,27 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 }),
               ),
             ),
-
-            // ── CTA area ──────────────────────────────────────────
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
+                duration: HarborMotion.of(
+                  context,
+                  const Duration(milliseconds: 280),
+                ),
                 child: isLastSlide
                     ? FilledButton(
                         key: const ValueKey('finish'),
-                        onPressed: _isFinishing ? null : () => _finish(context),
+                        onPressed: _isFinishing
+                            ? null
+                            : () => replay ? _leave(context) : _finish(context),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(double.infinity, 52),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
                         ),
                         child: _isFinishing
                             ? const HarborLoader(size: 32)
-                            : const Text(
-                                'Get Started',
-                                style: TextStyle(
+                            : Text(
+                                replay ? 'Done' : 'Get Started',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 16,
                                 ),
@@ -202,22 +223,22 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             'Step ${_currentPage + 1} of ${_slides.length}',
                             style: TextStyle(
                               fontSize: 13,
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: .5),
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: .5,
+                              ),
                             ),
                           ),
                           FilledButton.icon(
                             onPressed: _nextPage,
-                            icon: const Icon(Icons.arrow_forward_rounded,
-                                size: 18),
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 18,
+                            ),
                             label: const Text('Next'),
                             style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
                                 vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
                           ),
@@ -236,37 +257,37 @@ class _OnboardingPageState extends State<OnboardingPage> {
       case _PreviewType.buffer:
         return _TutorialCard(
           icon: Icons.shield_outlined,
-          title: 'Available Buffer',
-          subtitle: '₱14,500 safe to spend',
-          highlight: '3 bills (₱8,200) reserved',
+          title: 'Money you entered',
+          subtitle: '₱14,500 from your entries',
+          highlight: '3 bills still due',
         );
       case _PreviewType.privacy:
         return _TutorialCard(
           icon: Icons.phone_android_rounded,
-          title: '100% Local Ledger',
-          subtitle: 'Zero network calls · Saved in device Hive storage',
-          highlight: 'Private on lock screen',
+          title: 'Saved on this phone',
+          subtitle: 'No bank connection',
+          highlight: 'Private on the lock screen',
         );
       case _PreviewType.startingFunds:
         return _TutorialCard(
           icon: Icons.account_balance_rounded,
-          title: 'Starting Balance',
-          subtitle: 'Settings > Starting amount',
-          highlight: 'e.g. ₱25,000 in your wallet or account',
+          title: 'Starting money',
+          subtitle: 'Today or Settings',
+          highlight: 'Example: ₱25,000 you have now',
         );
       case _PreviewType.bills:
         return _TutorialCard(
           icon: Icons.receipt_outlined,
-          title: 'Upcoming Bills List',
-          subtitle: 'Electricity (Due in 3 days) · ₱3,450',
-          highlight: 'Automatic on-device notifications',
+          title: 'Upcoming bills',
+          subtitle: 'Electricity · Due in 3 days · ₱3,450',
+          highlight: 'Reminders stay on this device',
         );
       case _PreviewType.income:
         return _TutorialCard(
           icon: Icons.event_available_rounded,
-          title: 'Income Drops (Sahod)',
-          subtitle: 'Next Payday: 15th · ₱22,000',
-          highlight: 'Bills matched against pay cycles',
+          title: 'Expected income',
+          subtitle: 'Next payday · ₱22,000',
+          highlight: 'Mark received only after it arrives',
         );
     }
   }
@@ -290,16 +311,9 @@ class _TutorialCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
+    return GlassPanel(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.onSurface.withValues(alpha: .1),
-        ),
-      ),
+      radius: 16,
       child: Row(
         children: [
           Container(
@@ -328,8 +342,7 @@ class _TutorialCard extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     fontSize: 12,
-                    color:
-                        theme.colorScheme.onSurface.withValues(alpha: .6),
+                    color: theme.colorScheme.onSurface.withValues(alpha: .6),
                   ),
                 ),
                 const SizedBox(height: 2),

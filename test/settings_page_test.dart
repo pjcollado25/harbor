@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:harbor/core/release/app_release_links.dart';
 import 'package:harbor/core/theme/app_theme.dart';
 import 'package:harbor/features/ledger/domain/entities/ledger_entities.dart';
 import 'package:harbor/features/ledger/presentation/cubit/ledger_cubit.dart';
+import 'package:harbor/features/settings/presentation/pages/privacy_policy_page.dart';
 import 'package:harbor/features/settings/presentation/pages/settings_page.dart';
+import 'package:harbor/features/settings/presentation/pages/support_page.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'support/ledger_test_support.dart';
@@ -13,11 +17,30 @@ Widget _buildSettingsApp({
   required LedgerCubit cubit,
   Future<PackageInfo>? packageInfoFuture,
 }) {
-  return MaterialApp(
+  final router = GoRouter(
+    initialLocation: '/settings',
+    routes: [
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) =>
+            Scaffold(body: SettingsPage(packageInfoFuture: packageInfoFuture)),
+      ),
+      GoRoute(
+        path: '/privacy',
+        builder: (context, state) => const PrivacyPolicyPage(),
+      ),
+      GoRoute(
+        path: '/support',
+        builder: (context, state) => const SupportPage(),
+      ),
+    ],
+  );
+  return MaterialApp.router(
     theme: AppTheme.light(),
-    home: BlocProvider<LedgerCubit>.value(
+    routerConfig: router,
+    builder: (context, child) => BlocProvider<LedgerCubit>.value(
       value: cubit,
-      child: Scaffold(body: SettingsPage(packageInfoFuture: packageInfoFuture)),
+      child: child ?? const SizedBox.shrink(),
     ),
   );
 }
@@ -207,5 +230,43 @@ void main() {
       find.text('Use Drop27Payment with a light appearance'),
       findsNothing,
     );
+  });
+
+  testWidgets('opens the in-app privacy policy and support pages', (
+    tester,
+  ) async {
+    final cubit = createTestLedgerCubit(
+      initial: const LedgerState(isLoading: false, snapshot: LedgerSnapshot()),
+    );
+
+    await tester.binding.setSurfaceSize(const Size(390, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(_buildSettingsApp(cubit: cubit));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text(AppReleaseLinks.disclaimer), 200);
+    await tester.pumpAndSettle();
+    expect(find.text(AppReleaseLinks.disclaimer), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Privacy Policy'), 200);
+    await tester.ensureVisible(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+    expect(find.text('What the app stores'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('How to delete your data'), 200);
+    expect(find.text('How to delete your data'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Contact support'), 200);
+    await tester.ensureVisible(find.text('Contact support'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Contact support'));
+    await tester.pumpAndSettle();
+    expect(find.text('How to get help'), findsOneWidget);
+    expect(find.text(AppReleaseLinks.supportUrl), findsOneWidget);
   });
 }

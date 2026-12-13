@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/release/app_release_links.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/glass_panel.dart';
@@ -65,8 +66,8 @@ class _SettingsPageState extends State<SettingsPage> {
       return PackageInfo(
         appName: 'Drop27Payment',
         packageName: 'com.harbor.app',
-        version: '0.0.1',
-        buildNumber: '2',
+        version: '1.0.0',
+        buildNumber: '4',
         buildSignature: '',
       );
     }
@@ -234,6 +235,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   'Your bills, payments, and expected income are saved on this device. Drop27Payment never connects to your bank.',
                   style: TextStyle(fontSize: 12, height: 1.45),
                 ),
+                const SizedBox(height: 8),
+                const Text(
+                  AppReleaseLinks.disclaimer,
+                  style: TextStyle(fontSize: 12, height: 1.45),
+                ),
                 const SizedBox(height: 13),
                 OutlinedButton.icon(
                   onPressed: () => _exportFile(context, state.snapshot),
@@ -259,6 +265,31 @@ class _SettingsPageState extends State<SettingsPage> {
                   style: TextButton.styleFrom(
                     foregroundColor: Theme.of(context).colorScheme.error,
                   ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SectionLabel('Help & legal'),
+          GlassPanel(
+            child: Column(
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Privacy Policy'),
+                  subtitle: const Text('What stays on this device'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/privacy'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.support_agent_outlined),
+                  title: const Text('Contact support'),
+                  subtitle: const Text('Ask a question or report a problem'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/support'),
                 ),
               ],
             ),

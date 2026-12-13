@@ -34,7 +34,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       icon: Icons.lock_outline_rounded,
       headline: 'Stays on this phone',
       body:
-          'Your bills, payments, and income stay on this device. There is no bank login and no account.',
+          'Your bills, payments, and income stay on this device. There is no bank login and no account. Drop27Payment is a personal planner, not a bank or financial advisor.',
       previewType: _PreviewType.privacy,
     ),
     (

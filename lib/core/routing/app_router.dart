@@ -13,7 +13,9 @@ import '../../features/ledger/presentation/cubit/ledger_cubit.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/plan/presentation/pages/income_form_page.dart';
 import '../../features/plan/presentation/pages/plan_page.dart';
+import '../../features/settings/presentation/pages/privacy_policy_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/settings/presentation/pages/support_page.dart';
 import '../../core/motion/harbor_motion.dart';
 import '../../shared/widgets/harbor_branch_container.dart';
 import '../../shared/widgets/harbor_shell.dart';
@@ -136,6 +138,22 @@ GoRouter createAppRouter() => GoRouter(
         context: context,
         key: state.pageKey,
         child: const OnboardingPage(),
+      ),
+    ),
+    GoRoute(
+      path: '/privacy',
+      pageBuilder: (context, state) => harborPage(
+        context: context,
+        key: state.pageKey,
+        child: const PrivacyPolicyPage(),
+      ),
+    ),
+    GoRoute(
+      path: '/support',
+      pageBuilder: (context, state) => harborPage(
+        context: context,
+        key: state.pageKey,
+        child: const SupportPage(),
       ),
     ),
   ],
